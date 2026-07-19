@@ -1,0 +1,1962 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Artale 時間神殿 & 鍛刀大賽</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700;900&family=Noto+Sans+TC:wght@300;400;500;700&family=Source+Code+Pro:wght@400;600&display=swap');
+
+  :root {
+    --bg:         #0d0f14;
+    --bg2:        #141720;
+    --bg3:        #1c2030;
+    --gold:       #c8a84b;
+    --gold-dim:   #7a631e;
+    --jade:       #4ecdc4;
+    --jade-dim:   #1e5c59;
+    --ruby:       #e05c6e;
+    --ruby-dim:   #6b1e28;
+    --text:       #e8e2d5;
+    --text-dim:   #8a8375;
+    --border:     rgba(200,168,75,0.18);
+    --border2:    rgba(78,205,196,0.15);
+    --glow-gold:  0 0 24px rgba(200,168,75,0.25);
+    --glow-jade:  0 0 24px rgba(78,205,196,0.2);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Noto Sans TC', sans-serif;
+    font-weight: 300;
+    line-height: 1.7;
+    min-height: 100vh;
+  }
+
+  /* ─── NAV ─── */
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(13,15,20,0.88);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 2rem;
+    height: 56px;
+  }
+  .nav-brand {
+    font-family: 'Noto Serif TC', serif;
+    font-weight: 900;
+    font-size: 1rem;
+    color: var(--gold);
+    letter-spacing: 0.08em;
+  }
+  .nav-links { display: flex; gap: 2rem; }
+  .nav-links a {
+    color: var(--text-dim);
+    text-decoration: none;
+    font-size: 0.82rem;
+    letter-spacing: 0.04em;
+    font-weight: 500;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--gold); }
+
+  /* ─── HERO ─── */
+  .hero {
+    position: relative;
+    padding: 5rem 2rem 4rem;
+    text-align: center;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: 
+      radial-gradient(ellipse 60% 40% at 50% 0%, rgba(200,168,75,0.10) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 50% at 20% 80%, rgba(78,205,196,0.06) 0%, transparent 60%);
+    pointer-events: none;
+  }
+  .hero-eyebrow {
+    font-size: 0.72rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--gold-dim);
+    margin-bottom: 1rem;
+    font-weight: 500;
+  }
+  .hero h1 {
+    font-family: 'Noto Serif TC', serif;
+    font-weight: 900;
+    font-size: clamp(2rem, 5vw, 3.6rem);
+    line-height: 1.15;
+    background: linear-gradient(135deg, var(--gold) 0%, #e8d08a 50%, var(--gold) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 1rem;
+  }
+  .hero-sub {
+    font-size: 0.95rem;
+    color: var(--text-dim);
+    max-width: 540px;
+    margin: 0 auto 2.5rem;
+  }
+  .hero-tabs {
+    display: inline-flex;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .hero-tab {
+    padding: 0.55rem 1.6rem;
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    background: transparent;
+    color: var(--text-dim);
+    letter-spacing: 0.03em;
+    transition: all 0.2s;
+  }
+  .hero-tab.active {
+    background: var(--gold);
+    color: #0d0f14;
+    font-weight: 700;
+  }
+  .hero-tab:hover:not(.active) { color: var(--gold); }
+
+  /* ─── SECTIONS ─── */
+  .section { display: none; padding: 3rem 0 5rem; }
+  .section.visible { display: block; }
+
+  .container { max-width: 1100px; margin: 0 auto; padding: 0 1.5rem; }
+
+  .section-header {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    margin-bottom: 2.5rem;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 1rem;
+  }
+  .section-header h2 {
+    font-family: 'Noto Serif TC', serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--gold);
+  }
+  .section-header span {
+    font-size: 0.75rem;
+    color: var(--text-dim);
+    letter-spacing: 0.08em;
+  }
+
+  /* ─── MATERIAL CARDS ─── */
+  .material-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1rem;
+    margin-bottom: 3rem;
+  }
+  .mat-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.2rem 1.4rem;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .mat-card:hover { border-color: var(--gold-dim); box-shadow: var(--glow-gold); }
+  .mat-card-label {
+    font-size: 0.68rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 0.5rem;
+  }
+  .mat-card-name {
+    font-family: 'Noto Serif TC', serif;
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 0.3rem;
+  }
+  .mat-card-qty {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    background: rgba(200,168,75,0.1);
+    border: 1px solid var(--gold-dim);
+    border-radius: 4px;
+    padding: 0.15rem 0.6rem;
+    font-size: 0.8rem;
+    color: var(--gold);
+    font-family: 'Source Code Pro', monospace;
+  }
+  .mat-card-note {
+    margin-top: 0.6rem;
+    font-size: 0.78rem;
+    color: var(--text-dim);
+  }
+  .mat-card.optional { border-color: rgba(78,205,196,0.2); }
+  .mat-card.optional .mat-card-qty { background: rgba(78,205,196,0.08); border-color: var(--jade-dim); color: var(--jade); }
+
+  /* ─── WEAPON TABLE ─── */
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+  }
+  .filter-btn {
+    padding: 0.3rem 0.9rem;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-dim);
+    font-size: 0.78rem;
+    cursor: pointer;
+    font-family: 'Noto Sans TC', sans-serif;
+    transition: all 0.18s;
+  }
+  .filter-btn.active, .filter-btn:hover {
+    background: var(--gold);
+    color: #0d0f14;
+    border-color: var(--gold);
+    font-weight: 700;
+  }
+
+  .table-wrap { overflow-x: auto; border-radius: 8px; border: 1px solid var(--border); }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+  }
+  thead th {
+    background: var(--bg3);
+    color: var(--gold);
+    font-family: 'Noto Serif TC', serif;
+    font-weight: 600;
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 0.75rem 1rem;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  tbody tr {
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    transition: background 0.15s;
+  }
+  tbody tr:hover { background: rgba(200,168,75,0.05); }
+  tbody tr.hidden { display: none; }
+  td {
+    padding: 0.65rem 1rem;
+    vertical-align: middle;
+    color: var(--text);
+    white-space: nowrap;
+  }
+  td:first-child { color: var(--text-dim); }
+  .tag-class {
+    display: inline-block;
+    padding: 0.1rem 0.55rem;
+    border-radius: 3px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+  }
+  .tag-劍士 { background: rgba(224,92,110,0.2); color: #e05c6e; }
+  .tag-盜賊 { background: rgba(78,205,196,0.15); color: var(--jade); }
+  .tag-海盜 { background: rgba(200,168,75,0.15); color: var(--gold); }
+  .tag-弓手 { background: rgba(130,200,100,0.15); color: #82c864; }
+  .tag-法師 { background: rgba(150,100,220,0.18); color: #b07ce8; }
+  .atk-badge {
+    font-family: 'Source Code Pro', monospace;
+    font-weight: 600;
+    color: var(--jade);
+    font-size: 0.85rem;
+  }
+  .speed-badge {
+    font-size: 0.72rem;
+    padding: 0.1rem 0.45rem;
+    border-radius: 3px;
+    background: var(--bg3);
+    color: var(--text-dim);
+  }
+  .growth-text { color: var(--text-dim); font-size: 0.77rem; }
+
+  /* ─── BOSS EQUIPMENT ─── */
+  .equip-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1rem;
+  }
+  .equip-card {
+    background: var(--bg2);
+    border: 1px solid var(--border2);
+    border-radius: 8px;
+    padding: 1.1rem 1.3rem;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .equip-card:hover { border-color: var(--jade-dim); box-shadow: var(--glow-jade); }
+  .equip-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 0.6rem;
+  }
+  .equip-name {
+    font-family: 'Noto Serif TC', serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .equip-en { font-size: 0.7rem; color: var(--text-dim); margin-top: 0.1rem; }
+  .equip-lv {
+    font-size: 0.7rem;
+    font-family: 'Source Code Pro', monospace;
+    background: rgba(78,205,196,0.1);
+    border: 1px solid var(--jade-dim);
+    border-radius: 3px;
+    padding: 0.1rem 0.4rem;
+    color: var(--jade);
+    white-space: nowrap;
+    flex-shrink: 0;
+    margin-left: 0.5rem;
+  }
+  .equip-stats {
+    font-size: 0.78rem;
+    color: var(--gold);
+    margin-bottom: 0.5rem;
+    line-height: 1.5;
+  }
+  .equip-source {
+    font-size: 0.72rem;
+    color: var(--text-dim);
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+  }
+  .equip-source::before { content: '▸'; color: var(--ruby); }
+  .equip-filter-bar { margin-bottom: 1.5rem; }
+
+  /* ─── FORGE COMPETITION ─── */
+  .forge-intro {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+    font-size: 0.88rem;
+    line-height: 1.8;
+    color: var(--text);
+  }
+  .forge-intro h3 {
+    font-family: 'Noto Serif TC', serif;
+    font-size: 1.05rem;
+    color: var(--gold);
+    margin-bottom: 0.8rem;
+    font-weight: 700;
+  }
+  .rule-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+  @media (max-width: 600px) { .rule-grid { grid-template-columns: 1fr; } }
+  .rule-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.2rem;
+  }
+  .rule-card h4 {
+    font-family: 'Noto Serif TC', serif;
+    font-size: 0.85rem;
+    color: var(--gold);
+    margin-bottom: 0.8rem;
+    letter-spacing: 0.04em;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 0.5rem;
+  }
+  .score-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.3rem 0;
+    font-size: 0.82rem;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+  }
+  .score-row:last-child { border-bottom: none; }
+  .score-attr { color: var(--text); }
+  .score-pts { font-family: 'Source Code Pro', monospace; color: var(--jade); font-weight: 600; }
+  .score-max { font-size: 0.7rem; color: var(--text-dim); }
+
+  /* ─── CALCULATOR ─── */
+  .calc-wrap {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 2rem;
+    max-width: 760px;
+    margin: 0 auto;
+  }
+  .calc-title {
+    font-family: 'Noto Serif TC', serif;
+    font-size: 1.15rem;
+    color: var(--gold);
+    margin-bottom: 1.5rem;
+    font-weight: 700;
+    text-align: center;
+  }
+  .weapons-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+  @media (max-width: 600px) { .weapons-row { grid-template-columns: 1fr; } }
+  .weapon-panel {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.2rem;
+  }
+  .weapon-panel h4 {
+    font-family: 'Noto Serif TC', serif;
+    font-size: 0.88rem;
+    color: var(--gold);
+    margin-bottom: 1rem;
+    font-weight: 600;
+  }
+  .input-group { margin-bottom: 0.8rem; }
+  .input-group label {
+    display: block;
+    font-size: 0.72rem;
+    color: var(--text-dim);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 0.3rem;
+  }
+  .input-row { display: flex; align-items: center; gap: 0.5rem; }
+  .input-row input[type=range] {
+    flex: 1;
+    -webkit-appearance: none;
+    height: 4px;
+    background: var(--bg);
+    border-radius: 2px;
+    outline: none;
+  }
+  .input-row input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    background: var(--gold);
+    cursor: pointer;
+  }
+  .input-val {
+    min-width: 28px;
+    text-align: right;
+    font-family: 'Source Code Pro', monospace;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--jade);
+  }
+
+  /* result */
+  .calc-result {
+    border-top: 1px solid var(--border);
+    padding-top: 1.5rem;
+    margin-top: 0.5rem;
+  }
+  .result-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 1rem;
+    margin-bottom: 1.2rem;
+  }
+  @media (max-width: 500px) { .result-grid { grid-template-columns: 1fr; } }
+  .result-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 0.9rem;
+    text-align: center;
+  }
+  .result-box .r-label { font-size: 0.68rem; color: var(--text-dim); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 0.3rem; }
+  .result-box .r-val {
+    font-family: 'Source Code Pro', monospace;
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--gold);
+    line-height: 1;
+  }
+  .result-box.total .r-val { font-size: 2rem; color: var(--jade); }
+  .verdict {
+    text-align: center;
+    padding: 0.8rem 1rem;
+    border-radius: 6px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+  }
+  .verdict.s { background: rgba(200,168,75,0.15); border: 1px solid var(--gold); color: var(--gold); }
+  .verdict.normal { background: rgba(255,255,255,0.04); border: 1px solid var(--border); color: var(--text-dim); }
+
+  /* ─── TIMELAPSE ─── */
+  .timeline-info {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+  .tl-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.1rem 1.3rem;
+  }
+  .tl-label { font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-dim); margin-bottom: 0.4rem; }
+  .tl-val { font-family: 'Noto Serif TC', serif; font-size: 1.05rem; font-weight: 700; color: var(--gold); }
+  .tl-note { font-size: 0.75rem; color: var(--text-dim); margin-top: 0.2rem; }
+
+  /* ─── FOOTER ─── */
+  footer {
+    text-align: center;
+    padding: 2.5rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.75rem;
+    color: var(--text-dim);
+    line-height: 1.8;
+  }
+  footer a { color: var(--gold-dim); text-decoration: none; }
+
+  /* ─── SCROLL REVEAL ─── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .fade-up { animation: fadeUp 0.45s ease forwards; }
+
+  .divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 2.5rem 0;
+  }
+
+  .warn-badge {
+    display: inline-block;
+    background: rgba(224,92,110,0.12);
+    border: 1px solid rgba(224,92,110,0.3);
+    color: var(--ruby);
+    font-size: 0.72rem;
+    padding: 0.15rem 0.55rem;
+    border-radius: 4px;
+    font-weight: 500;
+    margin-left: 0.4rem;
+  }
+
+  .note-box {
+    background: rgba(78,205,196,0.06);
+    border-left: 3px solid var(--jade-dim);
+    padding: 0.8rem 1rem;
+    border-radius: 0 6px 6px 0;
+    font-size: 0.8rem;
+    color: var(--text-dim);
+    margin-bottom: 1.5rem;
+    line-height: 1.6;
+  }
+
+  /* ─── CHECKIN / AUTH STYLES ─── */
+  .auth-panel {
+    max-width: 420px;
+    margin: 0 auto 2.5rem;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .auth-tabs { display: flex; border-bottom: 1px solid var(--border); }
+  .auth-tab {
+    flex: 1; padding: 0.75rem; text-align: center; cursor: pointer;
+    font-size: 0.82rem; font-weight: 600; letter-spacing: 0.04em;
+    color: var(--text-dim); background: transparent; border: none;
+    transition: all 0.18s;
+  }
+  .auth-tab.active { color: var(--gold); border-bottom: 2px solid var(--gold); background: rgba(200,168,75,0.06); }
+  .auth-body { padding: 1.5rem; }
+  .auth-field { margin-bottom: 1rem; }
+  .auth-field label { display: block; font-size: 0.72rem; color: var(--text-dim); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 0.35rem; }
+  .auth-field input {
+    width: 100%; padding: 0.55rem 0.8rem;
+    background: var(--bg3); border: 1px solid var(--border);
+    border-radius: 5px; color: var(--text); font-size: 0.88rem;
+    font-family: 'Noto Sans TC', sans-serif;
+    transition: border-color 0.18s;
+  }
+  .auth-field input:focus { outline: none; border-color: var(--gold-dim); }
+  .auth-btn {
+    width: 100%; padding: 0.65rem; border: none; border-radius: 5px;
+    background: var(--gold); color: #0d0f14; font-weight: 700;
+    font-size: 0.88rem; cursor: pointer; letter-spacing: 0.04em;
+    font-family: 'Noto Sans TC', sans-serif;
+    transition: opacity 0.18s;
+  }
+  .auth-btn:hover { opacity: 0.88; }
+  .auth-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .auth-msg { margin-top: 0.7rem; font-size: 0.78rem; text-align: center; min-height: 1.2em; }
+  .auth-msg.err { color: var(--ruby); }
+  .auth-msg.ok  { color: var(--jade); }
+
+  /* logged-in bar */
+  .logged-bar {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(200,168,75,0.08);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.7rem 1.2rem;
+    margin-bottom: 2rem;
+    font-size: 0.82rem;
+  }
+  .logged-bar.show { display: flex; }
+  .logged-bar .lb-name { color: var(--gold); font-weight: 700; }
+  .lb-logout {
+    background: transparent; border: 1px solid var(--border);
+    color: var(--text-dim); font-size: 0.72rem; padding: 0.25rem 0.7rem;
+    border-radius: 4px; cursor: pointer; font-family: 'Noto Sans TC', sans-serif;
+    transition: color 0.15s, border-color 0.15s;
+  }
+  .lb-logout:hover { color: var(--ruby); border-color: var(--ruby-dim); }
+
+  /* submit form */
+  .submit-panel {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.8rem;
+    margin-bottom: 2.5rem;
+  }
+  .submit-panel h3 {
+    font-family: 'Noto Serif TC', serif;
+    font-size: 1rem; color: var(--gold); margin-bottom: 1.4rem; font-weight: 700;
+  }
+  .submit-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem 1.5rem;
+    margin-bottom: 1.2rem;
+  }
+  @media (max-width: 560px) { .submit-grid { grid-template-columns: 1fr; } }
+  .sf-group label { display: block; font-size: 0.7rem; color: var(--text-dim); letter-spacing: 0.09em; text-transform: uppercase; margin-bottom: 0.3rem; }
+  .sf-group input[type=number], .sf-group input[type=text], .sf-group select {
+    width: 100%; padding: 0.45rem 0.7rem;
+    background: var(--bg3); border: 1px solid var(--border);
+    border-radius: 5px; color: var(--text); font-size: 0.85rem;
+    font-family: 'Noto Sans TC', sans-serif;
+  }
+  .sf-group input:focus, .sf-group select:focus { outline: none; border-color: var(--gold-dim); }
+  .sf-group select option { background: var(--bg3); }
+
+  /* upload area */
+  .upload-zone {
+    border: 2px dashed var(--border);
+    border-radius: 8px;
+    padding: 1.2rem;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.18s, background 0.18s;
+    margin-bottom: 1rem;
+  }
+  .upload-zone:hover, .upload-zone.drag { border-color: var(--gold-dim); background: rgba(200,168,75,0.05); }
+  .upload-zone input { display: none; }
+  .upload-zone-text { font-size: 0.8rem; color: var(--text-dim); }
+  .upload-zone-text strong { color: var(--gold); }
+  #preview-img { max-width: 100%; max-height: 160px; border-radius: 6px; margin-top: 0.7rem; display: none; }
+
+  .pts-preview {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.9rem 1.2rem;
+    margin-bottom: 1rem;
+    display: flex;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .pp-item { text-align: center; }
+  .pp-item .ppl { font-size: 0.65rem; color: var(--text-dim); letter-spacing: 0.1em; text-transform: uppercase; }
+  .pp-item .ppv { font-family: 'Source Code Pro', monospace; font-size: 1.3rem; font-weight: 700; color: var(--jade); }
+  .pp-item.total .ppv { color: var(--gold); font-size: 1.6rem; }
+  .pp-s { font-size: 0.8rem; font-weight: 700; }
+  .pp-s.yes { color: var(--gold); } .pp-s.no { color: var(--text-dim); }
+
+  .submit-btn {
+    width: 100%; padding: 0.7rem; background: var(--jade);
+    color: #0d0f14; font-weight: 700; font-size: 0.9rem;
+    border: none; border-radius: 6px; cursor: pointer;
+    font-family: 'Noto Sans TC', sans-serif;
+    transition: opacity 0.18s;
+  }
+  .submit-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .submit-msg { margin-top: 0.6rem; font-size: 0.8rem; text-align: center; min-height: 1em; }
+  .submit-msg.ok { color: var(--jade); } .submit-msg.err { color: var(--ruby); }
+
+  /* leaderboard */
+  .lb-header {
+    display: grid;
+    grid-template-columns: 40px 1fr 60px 55px 55px 55px 70px 55px 80px;
+    gap: 0;
+    padding: 0.55rem 1rem;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 8px 8px 0 0;
+    font-size: 0.68rem;
+    color: var(--gold);
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    font-family: 'Noto Serif TC', serif;
+  }
+  @media(max-width:700px) {
+    .lb-header { grid-template-columns: 32px 1fr 50px 50px 70px; }
+    .lb-col-hide { display: none; }
+  }
+  .lb-row {
+    display: grid;
+    grid-template-columns: 40px 1fr 60px 55px 55px 55px 70px 55px 80px;
+    gap: 0;
+    padding: 0.6rem 1rem;
+    border: 1px solid rgba(255,255,255,0.04);
+    border-top: none;
+    font-size: 0.82rem;
+    transition: background 0.15s;
+    align-items: center;
+  }
+  .lb-row:hover { background: rgba(200,168,75,0.04); }
+  .lb-row:last-child { border-radius: 0 0 8px 8px; border-bottom: 1px solid var(--border); }
+  @media(max-width:700px) { .lb-row { grid-template-columns: 32px 1fr 50px 50px 70px; } }
+  .rank-num {
+    font-family: 'Source Code Pro', monospace;
+    font-size: 0.85rem; font-weight: 700; color: var(--text-dim);
+  }
+  .rank-num.r1 { color: #FFD700; }
+  .rank-num.r2 { color: #C0C0C0; }
+  .rank-num.r3 { color: #CD7F32; }
+  .lb-player { font-weight: 600; color: var(--text); }
+  .lb-mono { font-family: 'Source Code Pro', monospace; font-size: 0.8rem; }
+  .lb-total-pts { font-family: 'Source Code Pro', monospace; font-size: 0.92rem; font-weight: 700; color: var(--jade); }
+  .s-badge {
+    display: inline-block; padding: 0.1rem 0.45rem; border-radius: 3px;
+    font-size: 0.68rem; font-weight: 700; letter-spacing: 0.05em;
+    background: rgba(200,168,75,0.18); border: 1px solid var(--gold-dim); color: var(--gold);
+  }
+  .proof-link {
+    color: var(--jade-dim); font-size: 0.75rem; cursor: pointer;
+    text-decoration: underline; text-decoration-color: transparent;
+    transition: color 0.15s;
+  }
+  .proof-link:hover { color: var(--jade); text-decoration-color: var(--jade); }
+  .lb-empty { text-align: center; padding: 3rem; color: var(--text-dim); font-size: 0.85rem; }
+
+  /* image lightbox */
+  .lightbox {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.88); z-index: 999;
+    align-items: center; justify-content: center;
+  }
+  .lightbox.open { display: flex; }
+  .lightbox img { max-width: 90vw; max-height: 85vh; border-radius: 6px; }
+  .lightbox-close {
+    position: absolute; top: 1.2rem; right: 1.5rem;
+    color: #fff; font-size: 2rem; cursor: pointer; line-height: 1;
+    background: none; border: none;
+  }
+
+  /* my submissions */
+  .my-sub-list { display: flex; flex-direction: column; gap: 0.6rem; margin-top: 1rem; }
+  .my-sub-item {
+    background: var(--bg3); border: 1px solid var(--border);
+    border-radius: 6px; padding: 0.7rem 1rem;
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 0.8rem; gap: 0.5rem; flex-wrap: wrap;
+  }
+  .my-sub-pts { font-family: 'Source Code Pro', monospace; color: var(--jade); font-weight: 700; }
+  .my-sub-del {
+    background: transparent; border: 1px solid var(--ruby-dim);
+    color: var(--ruby); border-radius: 4px; padding: 0.15rem 0.5rem;
+    font-size: 0.7rem; cursor: pointer; font-family: 'Noto Sans TC', sans-serif;
+  }
+  .discord-note {
+    background: rgba(88,101,242,0.1);
+    border: 1px solid rgba(88,101,242,0.3);
+    border-radius: 8px; padding: 1rem 1.2rem;
+    font-size: 0.82rem; color: var(--text-dim);
+    margin-bottom: 1.5rem; line-height: 1.7;
+  }
+  .discord-note strong { color: #8b9ef4; }
+</style>
+</head>
+<body>
+
+<script>
+  // ─── 防護機制 ───
+  // 禁止右鍵選單
+  document.addEventListener('contextmenu', function(e) { e.preventDefault(); });
+
+  // 禁止 F12 / Ctrl+Shift+I/J/C / Ctrl+U
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'F12' || e.keyCode === 123) { e.preventDefault(); return false; }
+    if (e.ctrlKey && e.shiftKey && ['I','i','J','j','C','c'].includes(e.key)) { e.preventDefault(); return false; }
+    if (e.ctrlKey && (e.key === 'U' || e.key === 'u')) { e.preventDefault(); return false; }
+    if (e.ctrlKey && e.shiftKey && e.key === 'K') { e.preventDefault(); return false; } // Firefox console
+  });
+
+  // 偵測 DevTools 開啟（視窗尺寸差異法）
+  (function devtoolsDetect() {
+    const threshold = 160;
+    function check() {
+      if (
+        window.outerWidth - window.innerWidth > threshold ||
+        window.outerHeight - window.innerHeight > threshold
+      ) {
+        document.body.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100vh;background:#0d0f14;color:#c8a84b;font-family:sans-serif;font-size:1.2rem;">🔒 請關閉開發者工具後重新整理頁面</div>';
+      }
+    }
+    setInterval(check, 1000);
+    window.addEventListener('resize', check);
+  })();
+</script>
+
+<nav>
+  <div class="nav-brand">⚔ Artale 工坊</div>
+  <div class="nav-links">
+    <a href="#" onclick="switchTab('temple')">時間神殿</a>
+    <a href="#" onclick="switchTab('forge')">鍛刀大賽</a>
+    <a href="#" onclick="switchTab('checkin')">打卡排行</a>
+  </div>
+  <div id="auth-status-nav" style="font-size:0.72rem; color:var(--text-dim); white-space:nowrap;"></div>
+</nav>
+
+<div class="hero">
+  <p class="hero-eyebrow">Artale · MapleStory</p>
+  <h1>時間神殿 & 鍛刀大賽</h1>
+  <p class="hero-sub">裝備合成材料查詢、全職業強化武器總覽，以及 miHoYa 鍛刀大賽計分工具</p>
+  <div class="hero-tabs">
+    <button class="hero-tab active" id="tab-temple" onclick="switchTab('temple')">⏳ 時間神殿</button>
+    <button class="hero-tab" id="tab-forge" onclick="switchTab('forge')">🔨 鍛刀大賽</button>
+    <button class="hero-tab" id="tab-checkin" onclick="switchTab('checkin')">🗡️ 打卡排行</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ TEMPLE SECTION ═══════════════════════════════ -->
+<section class="section visible container fade-up" id="sec-temple">
+
+  <!-- Materials -->
+  <div class="section-header">
+    <h2>合成材料</h2>
+    <span>LV120 強化 / 永恆系列</span>
+  </div>
+
+  <div class="note-box">
+    永恆 (Timeless) vs 強化 (Reverse)：永恆攻擊力多 2、魔攻多 5，並可多成長 2 階段，需等粉豆版本開放。
+  </div>
+
+  <div style="display:flex; gap:1rem; margin-bottom:1rem; flex-wrap:wrap;">
+    <span style="font-size:0.8rem; color:var(--text-dim);">選擇系列：</span>
+    <button class="filter-btn active" onclick="selectSeries(this,'reverse')">LV120 強化系列</button>
+    <button class="filter-btn" onclick="selectSeries(this,'timeless')">LV120 永恆系列</button>
+  </div>
+
+  <div class="material-grid" id="mat-grid">
+    <!-- filled by JS -->
+  </div>
+
+  <hr class="divider">
+
+  <!-- Weapons -->
+  <div class="section-header">
+    <h2>強化武器總覽</h2>
+    <span>Reverse 系列 · LV120</span>
+  </div>
+
+  <div class="filter-bar" id="class-filter">
+    <button class="filter-btn active" onclick="filterClass(this,'全部')">全部</button>
+    <button class="filter-btn" onclick="filterClass(this,'劍士')">劍士</button>
+    <button class="filter-btn" onclick="filterClass(this,'盜賊')">盜賊</button>
+    <button class="filter-btn" onclick="filterClass(this,'海盜')">海盜</button>
+    <button class="filter-btn" onclick="filterClass(this,'弓手')">弓手</button>
+    <button class="filter-btn" onclick="filterClass(this,'法師')">法師</button>
+  </div>
+
+  <div class="table-wrap">
+    <table id="weapon-table">
+      <thead>
+        <tr>
+          <th>職業</th>
+          <th>類別</th>
+          <th>中文名稱</th>
+          <th>英文名稱</th>
+          <th>所需屬性</th>
+          <th>主屬攻擊</th>
+          <th>攻速</th>
+          <th>成長屬性</th>
+        </tr>
+      </thead>
+      <tbody id="weapon-tbody">
+      </tbody>
+    </table>
+  </div>
+
+  <hr class="divider">
+
+  <!-- Boss Equipment -->
+  <div class="section-header">
+    <h2>BOSS 掉落飾品</h2>
+    <span>炎魔 / 龍王 / 拉圖斯等</span>
+  </div>
+
+  <div class="filter-bar equip-filter-bar" id="boss-filter">
+    <button class="filter-btn active" onclick="filterBoss(this,'全部')">全部</button>
+    <button class="filter-btn" onclick="filterBoss(this,'殘暴炎魔')">殘暴炎魔</button>
+    <button class="filter-btn" onclick="filterBoss(this,'困難拉圖斯')">困難拉圖斯</button>
+    <button class="filter-btn" onclick="filterBoss(this,'闇黑龍王')">闇黑龍王</button>
+    <button class="filter-btn" onclick="filterBoss(this,'艾畢奈亞')">艾畢奈亞</button>
+    <button class="filter-btn" onclick="filterBoss(this,'黑道長老')">黑道長老</button>
+    <button class="filter-btn" onclick="filterBoss(this,'活動')">活動商店</button>
+  </div>
+
+  <div class="equip-grid" id="equip-grid">
+  </div>
+
+</section>
+
+<!-- ═══════════════════════════════ FORGE SECTION ═══════════════════════════════ -->
+<section class="section container fade-up" id="sec-forge">
+
+  <div class="section-header">
+    <h2>miHoYa 鍛刀大賽</h2>
+    <span>比賽規則 · 草稿版</span>
+  </div>
+
+  <div class="forge-intro">
+    <h3>📋 比賽規則</h3>
+    提交指定兩把武器作為計分作品，兩把分數相加為最終排名分數。需提交武器點完卷軸後與升級完畢後的圖片。
+    <br><br>
+    <strong style="color:var(--jade);">S 級鍛刀師獎：</strong>
+    單把武器物理 Points ≥ 33 或魔法 Points ≥ 34 即可直接領取，不限人數（機率約 6.9%）。<br>
+    <strong style="color:var(--gold);">排名獎（第 1–3 名）：</strong>
+    在未領 S 級者中，依兩把合計分數排序決定。
+  </div>
+
+  <div class="rule-grid">
+    <div class="rule-card">
+      <h4>物理武器計分</h4>
+      <div class="score-row"><span class="score-attr">攻擊（0–6 點）</span><span><span class="score-pts">4 pts</span> <span class="score-max">MAX 24</span></span></div>
+      <div class="score-row"><span class="score-attr">主屬（3–6 點）</span><span><span class="score-pts">2 pts</span> <span class="score-max">MAX 12</span></span></div>
+      <div class="score-row"><span class="score-attr">副屬（0–3 點）</span><span><span class="score-pts">1 pt</span> <span class="score-max">MAX 3</span></span></div>
+      <div class="score-row" style="margin-top:0.5rem; padding-top:0.5rem; border-top:1px solid var(--border);">
+        <span style="color:var(--gold); font-size:0.8rem; font-weight:600;">理論滿分</span>
+        <span class="score-pts" style="font-size:1rem;">39 pts</span>
+      </div>
+      <div class="score-row">
+        <span style="color:var(--ruby); font-size:0.8rem;">S 級門檻</span>
+        <span style="font-family:monospace; color:var(--ruby); font-weight:700;">≥ 33 pts</span>
+      </div>
+    </div>
+    <div class="rule-card">
+      <h4>魔法武器計分</h4>
+      <div class="score-row"><span class="score-attr">魔攻（3–12 點）</span><span><span class="score-pts">2 pts</span> <span class="score-max">MAX 24</span></span></div>
+      <div class="score-row"><span class="score-attr">主屬（3–6 點）</span><span><span class="score-pts">2 pts</span> <span class="score-max">MAX 12</span></span></div>
+      <div class="score-row"><span class="score-attr">副屬（0–3 點）</span><span><span class="score-pts">1 pt</span> <span class="score-max">MAX 3</span></span></div>
+      <div class="score-row" style="margin-top:0.5rem; padding-top:0.5rem; border-top:1px solid var(--border);">
+        <span style="color:var(--gold); font-size:0.8rem; font-weight:600;">理論滿分</span>
+        <span class="score-pts" style="font-size:1rem;">39 pts</span>
+      </div>
+      <div class="score-row">
+        <span style="color:var(--ruby); font-size:0.8rem;">S 級門檻</span>
+        <span style="font-family:monospace; color:var(--ruby); font-weight:700;">≥ 34 pts</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="rule-card" style="margin-bottom:2rem;">
+    <h4>同分決勝順序</h4>
+    <div class="score-row"><span>①</span><span class="score-attr">比兩把合計主屬總和</span></div>
+    <div class="score-row"><span>②</span><span class="score-attr">比合計攻擊（魔攻÷2）總和</span></div>
+    <div class="score-row"><span>③</span><span class="score-attr">比合計副屬總和</span></div>
+    <div class="score-row"><span>④</span><span class="score-attr">比單把最高 Points</span></div>
+    <div class="score-row" style="border:none;"><span>⑤</span><span class="score-attr">若仍同，同名次</span></div>
+  </div>
+
+  <!-- Awards -->
+  <div class="section-header">
+    <h2>獎項</h2>
+    <span>待定</span>
+  </div>
+  <div class="timeline-info" style="margin-bottom:2.5rem;">
+    <div class="tl-card">
+      <div class="tl-label">🏆 S 級鍛刀師</div>
+      <div class="tl-val" style="color:var(--gold);">待定</div>
+      <div class="tl-note">物理 ≥33 或 魔法 ≥34，不限人數</div>
+    </div>
+    <div class="tl-card">
+      <div class="tl-label">🥇 第一名</div>
+      <div class="tl-val" style="color:var(--gold);">待定</div>
+      <div class="tl-note">未領 S 級者中最高分</div>
+    </div>
+    <div class="tl-card">
+      <div class="tl-label">🥈 第二名</div>
+      <div class="tl-val" style="color:#b0b8c8;">待定</div>
+      <div class="tl-note"></div>
+    </div>
+    <div class="tl-card">
+      <div class="tl-label">🥉 第三名</div>
+      <div class="tl-val" style="color:#a0784a;">待定</div>
+      <div class="tl-note"></div>
+    </div>
+    <div class="tl-card">
+      <div class="tl-label">🎲 參加獎摸彩</div>
+      <div class="tl-val" style="color:var(--jade);">待定</div>
+      <div class="tl-note"></div>
+    </div>
+  </div>
+
+  <!-- Calculator -->
+  <div class="section-header">
+    <h2>計分計算機</h2>
+    <span>即時計算 Points & 判斷 S 級</span>
+  </div>
+
+  <div class="calc-wrap">
+    <div class="calc-title">⚔ 兩把武器計分工具</div>
+
+    <!-- Weapon type selector -->
+    <div style="display:flex; gap:0.8rem; justify-content:center; margin-bottom:1.5rem;">
+      <label style="font-size:0.8rem; color:var(--text-dim); display:flex; align-items:center; gap:0.3rem; cursor:pointer;">
+        <input type="radio" name="wtype" value="physical" checked onchange="updateCalc()"> 物理武器
+      </label>
+      <label style="font-size:0.8rem; color:var(--text-dim); display:flex; align-items:center; gap:0.3rem; cursor:pointer;">
+        <input type="radio" name="wtype" value="magic" onchange="updateCalc()"> 魔法武器
+      </label>
+    </div>
+
+    <div class="weapons-row">
+      <!-- Weapon 1 -->
+      <div class="weapon-panel">
+        <h4>第一把武器</h4>
+        <div class="input-group" id="atk1-group">
+          <label>攻擊 (0–6)</label>
+          <div class="input-row">
+            <input type="range" min="0" max="6" value="3" id="atk1" oninput="updateCalc()">
+            <span class="input-val" id="atk1-v">3</span>
+          </div>
+        </div>
+        <div class="input-group" id="matk1-group" style="display:none;">
+          <label>魔攻 (3–12)</label>
+          <div class="input-row">
+            <input type="range" min="3" max="12" value="8" id="matk1" oninput="updateCalc()">
+            <span class="input-val" id="matk1-v">8</span>
+          </div>
+        </div>
+        <div class="input-group">
+          <label>主屬 (3–6)</label>
+          <div class="input-row">
+            <input type="range" min="3" max="6" value="4" id="main1" oninput="updateCalc()">
+            <span class="input-val" id="main1-v">4</span>
+          </div>
+        </div>
+        <div class="input-group">
+          <label>副屬 (0–3)</label>
+          <div class="input-row">
+            <input type="range" min="0" max="3" value="1" id="sub1" oninput="updateCalc()">
+            <span class="input-val" id="sub1-v">1</span>
+          </div>
+        </div>
+        <div class="result-box" style="margin-top:0.8rem;">
+          <div class="r-label">第一把 Points</div>
+          <div class="r-val" id="pts1">-</div>
+        </div>
+      </div>
+
+      <!-- Weapon 2 -->
+      <div class="weapon-panel">
+        <h4>第二把武器</h4>
+        <div class="input-group" id="atk2-group">
+          <label>攻擊 (0–6)</label>
+          <div class="input-row">
+            <input type="range" min="0" max="6" value="3" id="atk2" oninput="updateCalc()">
+            <span class="input-val" id="atk2-v">3</span>
+          </div>
+        </div>
+        <div class="input-group" id="matk2-group" style="display:none;">
+          <label>魔攻 (3–12)</label>
+          <div class="input-row">
+            <input type="range" min="3" max="12" value="8" id="matk2" oninput="updateCalc()">
+            <span class="input-val" id="matk2-v">8</span>
+          </div>
+        </div>
+        <div class="input-group">
+          <label>主屬 (3–6)</label>
+          <div class="input-row">
+            <input type="range" min="3" max="6" value="4" id="main2" oninput="updateCalc()">
+            <span class="input-val" id="main2-v">4</span>
+          </div>
+        </div>
+        <div class="input-group">
+          <label>副屬 (0–3)</label>
+          <div class="input-row">
+            <input type="range" min="0" max="3" value="1" id="sub2" oninput="updateCalc()">
+            <span class="input-val" id="sub2-v">1</span>
+          </div>
+        </div>
+        <div class="result-box" style="margin-top:0.8rem;">
+          <div class="r-label">第二把 Points</div>
+          <div class="r-val" id="pts2">-</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="calc-result">
+      <div class="result-grid">
+        <div class="result-box">
+          <div class="r-label">第一把</div>
+          <div class="r-val" id="r-pts1">—</div>
+        </div>
+        <div class="result-box">
+          <div class="r-label">第二把</div>
+          <div class="r-val" id="r-pts2">—</div>
+        </div>
+        <div class="result-box total">
+          <div class="r-label">合計</div>
+          <div class="r-val" id="r-total">—</div>
+        </div>
+      </div>
+      <div class="verdict normal" id="verdict-box">
+        滑動上方數值以計算分數
+      </div>
+    </div>
+  </div>
+
+</section>
+
+<!-- ═══════════════════════════════ CHECKIN SECTION ═══════════════════════════════ -->
+<section class="section container fade-up" id="sec-checkin">
+
+  <div class="section-header">
+    <h2>鍛刀打卡排行</h2>
+    <span>上傳截圖 · 填入屬性 · 自動計分</span>
+  </div>
+
+  <div class="discord-note">
+    <strong>🤖 Discord Bot 整合：</strong>使用 <code style="background:rgba(255,255,255,0.08); padding:0.1rem 0.3rem; border-radius:3px;">!打卡</code> 指令附帶截圖即可快速上傳。網頁版支援手動填入屬性與上傳圖片。
+  </div>
+
+  <!-- Auth Panel -->
+  <div id="auth-panel" class="auth-panel">
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="atab-login" onclick="switchAuthTab('login')">登入</button>
+      <button class="auth-tab" id="atab-register" onclick="switchAuthTab('register')">註冊帳號</button>
+    </div>
+    <div class="auth-body">
+      <!-- LOGIN -->
+      <div id="auth-login">
+        <div class="auth-field">
+          <label>遊戲角色名稱 / 帳號</label>
+          <input type="text" id="login-user" placeholder="例如：鮭魚">
+        </div>
+        <div class="auth-field">
+          <label>密碼</label>
+          <input type="password" id="login-pass" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()">
+        </div>
+        <button class="auth-btn" onclick="doLogin()" id="login-btn">登入</button>
+        <div class="auth-msg" id="login-msg"></div>
+      </div>
+      <!-- REGISTER -->
+      <div id="auth-register" style="display:none;">
+        <div class="auth-field">
+          <label>遊戲角色名稱（公開顯示）</label>
+          <input type="text" id="reg-user" placeholder="例如：鮭魚">
+        </div>
+        <div class="auth-field">
+          <label>密碼（至少 6 字元）</label>
+          <input type="password" id="reg-pass" placeholder="••••••••">
+        </div>
+        <div class="auth-field">
+          <label>確認密碼</label>
+          <input type="password" id="reg-pass2" placeholder="••••••••" onkeydown="if(event.key==='Enter')doRegister()">
+        </div>
+        <button class="auth-btn" onclick="doRegister()" id="reg-btn">建立帳號</button>
+        <div class="auth-msg" id="reg-msg"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Logged-in bar -->
+  <div class="logged-bar" id="logged-bar">
+    <span>👤 已登入：<span class="lb-name" id="lb-username"></span></span>
+    <button class="lb-logout" onclick="doLogout()">登出</button>
+  </div>
+
+  <!-- Submit Form (只有登入才顯示) -->
+  <div class="submit-panel" id="submit-panel" style="display:none;">
+    <h3>⚔️ 提交鍛刀成績</h3>
+
+    <div class="submit-grid">
+      <div class="sf-group">
+        <label>武器類型</label>
+        <select id="ci-wtype" onchange="ciCalc()">
+          <option value="physical">物理武器</option>
+          <option value="magic">魔法武器</option>
+        </select>
+      </div>
+      <div class="sf-group">
+        <label>武器名稱（選填）</label>
+        <input type="text" id="ci-wname" placeholder="例如：強化玄冥劍">
+      </div>
+      <div class="sf-group" id="ci-atk-group">
+        <label>攻擊力加成（0–6）</label>
+        <input type="number" id="ci-atk" min="0" max="6" value="0" oninput="ciCalc()">
+      </div>
+      <div class="sf-group" id="ci-matk-group" style="display:none;">
+        <label>魔攻加成（3–12）</label>
+        <input type="number" id="ci-matk" min="3" max="12" value="3" oninput="ciCalc()">
+      </div>
+      <div class="sf-group">
+        <label>主屬加成（3–6）</label>
+        <input type="number" id="ci-main" min="3" max="6" value="3" oninput="ciCalc()">
+      </div>
+      <div class="sf-group">
+        <label>副屬加成（0–3）</label>
+        <input type="number" id="ci-sub" min="0" max="3" value="0" oninput="ciCalc()">
+      </div>
+    </div>
+
+    <!-- Live score preview -->
+    <div class="pts-preview" id="ci-preview">
+      <div class="pp-item"><div class="ppl">主要加成分</div><div class="ppv" id="ci-base-pts">0</div></div>
+      <div class="pp-item"><div class="ppl">主屬分</div><div class="ppv" id="ci-main-pts">0</div></div>
+      <div class="pp-item"><div class="ppl">副屬分</div><div class="ppv" id="ci-sub-pts">0</div></div>
+      <div class="pp-item total"><div class="ppl">總 Points</div><div class="ppv" id="ci-total-pts">0</div></div>
+      <div><div class="pp-s" id="ci-s-label">—</div><div style="font-size:0.68rem; color:var(--text-dim); margin-top:0.2rem;" id="ci-s-thresh"></div></div>
+    </div>
+
+    <!-- Image upload -->
+    <label class="upload-zone" id="upload-zone" for="ci-img">
+      <div class="upload-zone-text">
+        🖼️ 拖曳或點擊上傳截圖<br>
+        <strong>支援 JPG / PNG / WEBP</strong>（建議上傳點完卷軸後 & 升級完畢後各一張）
+      </div>
+      <img id="preview-img" src="" alt="preview">
+      <input type="file" id="ci-img" accept="image/*" onchange="previewImg(this)">
+    </label>
+
+    <button class="submit-btn" id="submit-btn" onclick="submitCheckin()">🚀 提交成績</button>
+    <div class="submit-msg" id="submit-msg"></div>
+  </div>
+
+  <!-- My submissions -->
+  <div id="my-subs-wrap" style="display:none; margin-bottom:2.5rem;">
+    <div class="section-header" style="margin-bottom:1rem;">
+      <h2 style="font-size:1.1rem;">我的紀錄</h2>
+      <span>最多保留 2 把</span>
+    </div>
+    <div class="my-sub-list" id="my-sub-list"></div>
+  </div>
+
+  <!-- Leaderboard -->
+  <div class="section-header">
+    <h2>排行榜</h2>
+    <span id="lb-count">載入中…</span>
+  </div>
+
+  <div class="lb-header">
+    <div>#</div>
+    <div>玩家</div>
+    <div class="lb-col-hide">武器</div>
+    <div class="lb-col-hide">攻/魔攻</div>
+    <div class="lb-col-hide">主屬</div>
+    <div class="lb-col-hide">副屬</div>
+    <div>總分</div>
+    <div>S 級</div>
+    <div>截圖</div>
+  </div>
+  <div id="lb-body">
+    <div class="lb-empty">⏳ 資料載入中…</div>
+  </div>
+</section>
+
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox" onclick="closeLightbox()">
+  <button class="lightbox-close" onclick="closeLightbox()">×</button>
+  <img id="lightbox-img" src="" alt="">
+</div>
+
+<footer>
+  資料來源：<a href="https://docs.google.com/spreadsheets/d/1BlzNLmNx89kQ1Hl1RU-uAOYcGiQBanTGV7qZ9GP_GXw" target="_blank">Artale 全職業技改/公式 試算表</a>
+  ・整理者：Philip ・協作：Siokawa、NEz、流刑人形 等
+  <br>鍛刀大賽規則版本：草稿，獎項待定
+</footer>
+
+<script>
+// ─── TAB SWITCHING ───
+function switchTab(tab) {
+  ['temple','forge','checkin'].forEach(t => {
+    document.getElementById('sec-'+t).classList.toggle('visible', tab === t);
+    document.getElementById('tab-'+t).classList.toggle('active', tab === t);
+  });
+}
+
+// ─── DATA ───
+const MATERIALS = {
+  reverse: [
+    { label:'必備', name:'海怒斯模型', qty:'1', note:'海怒斯掉落，可交易' },
+    { label:'必備', name:'時間碎片（武器）', qty:'60', note:'時間神殿怪物掉落' },
+    { label:'必備', name:'時間碎片（頭盔）', qty:'50', note:'時間神殿怪物掉落' },
+    { label:'必備', name:'時間碎片（套服）', qty:'55', note:'時間神殿怪物掉落' },
+    { label:'必備', name:'時間碎片（手套）', qty:'45', note:'時間神殿怪物掉落' },
+    { label:'必備', name:'時間碎片（鞋子）', qty:'40', note:'時間神殿怪物掉落' },
+    { label:'素材', name:'LV110 武器', qty:'1', note:'神木村製作／闇黑龍王掉落，未強化', type:'optional' },
+    { label:'素材', name:'LV110 該部位裝備', qty:'1', note:'闇黑龍王掉落，未強化', type:'optional' },
+    { label:'選用', name:'催化劑', qty:'選用', note:'可能調整屬性，10% 失敗物品消失', type:'optional' },
+  ],
+  timeless: [
+    { label:'必備', name:'時間水晶', qty:'2', note:'粉豆（皮卡啾）掉落，可交易' },
+    { label:'必備', name:'時間碎片（武器）', qty:'50', note:'時間神殿怪物掉落' },
+    { label:'素材', name:'LV120 強化系列武器', qty:'1', note:'時間神殿合成', type:'optional' },
+  ]
+};
+
+const WEAPONS = [
+  { cls:'劍士', type:'單手劍', name:'強化破甲劍', en:'Reverse Executioners', req:'力量 340', atk:'攻擊力 +108', speed:'快(5)', growth:'攻 0~2，力 1~2，敏 0~1' },
+  { cls:'劍士', type:'雙手劍', name:'強化玄冥劍', en:'Reverse Nibleheim', req:'力量 370', atk:'攻擊力 +110', speed:'普通(6)', growth:'攻 0~2，力 1~2，敏 0~1' },
+  { cls:'劍士', type:'單手斧', name:'強化斷蝕斧', en:'Reverse Bardiche', req:'力量 350', atk:'攻擊力 +108', speed:'普通(6)', growth:'攻 0~2，力 1~2，敏 0~1' },
+  { cls:'劍士', type:'雙手斧', name:'強化碎黿斧', en:'Reverse Tabarzin', req:'力量 370', atk:'攻擊力 +112', speed:'普通(6)', growth:'攻 0~2，力 1~2，敏 0~1' },
+  { cls:'劍士', type:'單手棍', name:'強化驚破天', en:'Reverse Allargando', req:'力量 290', atk:'攻擊力 +108', speed:'普通(6)', growth:'攻 0~2，力 1~2，敏 0~1' },
+  { cls:'劍士', type:'雙手棍', name:'強化威震天', en:'Reverse Bellocce', req:'力量 370', atk:'攻擊力 +112', speed:'慢(7)', growth:'攻 0~2，力 1~2，敏 0~1' },
+  { cls:'劍士', type:'槍', name:'強化顯聖槍', en:'Reverse Alchupiz', req:'力量 370', atk:'攻擊力 +112', speed:'慢(7)', growth:'攻 0~2，力 1~2，敏 0~1' },
+  { cls:'劍士', type:'矛', name:'強化神光戟', en:'Reverse Diesra', req:'力量 370', atk:'攻擊力 +112', speed:'更慢(9)', growth:'攻 0~2，力 1~2，敏 0~1' },
+  { cls:'盜賊', type:'短劍', name:'強化屠龍匕', en:'Reverse Pescas', req:'力量 75，敏捷 160', atk:'攻擊力 +105', speed:'快(4)', growth:'攻 0~2，幸 1~2，敏 0~2' },
+  { cls:'盜賊', type:'拳刃', name:'強化斬首刃', en:'Reverse Killic', req:'敏捷 160，幸運 290', atk:'攻擊力 +103', speed:'快(4)', growth:'攻 0~2，幸 1~2，敏 0~2' },
+  { cls:'盜賊', type:'拳套', name:'強化紫龍拳套', en:'Reverse Lampion', req:'敏捷 160，幸運 350', atk:'攻 +54，幸 +8，迴 +8', speed:'快(4)', growth:'攻 0~2，幸 1~2，敏 0~2' },
+  { cls:'海盜', type:'指虎', name:'強化孔雀翎', en:'Reverse Equinox', req:'力量 330，敏捷 120', atk:'攻擊力 +82', speed:'快(5)', growth:'攻 0~2，敏 1~2，力 0~1' },
+  { cls:'海盜', type:'火槍', name:'強化鳳凰火槍', en:'Reverse Blindness', req:'力量 120，敏捷 335', atk:'攻擊力 +82', speed:'快(5)', growth:'攻 0~2，敏 1~2，力 0~1' },
+  { cls:'劍士', type:'帽子', name:'強化勇士頭盔', en:'Reverse Fennel', req:'力量 330', atk:'力量 +6', speed:'—', growth:'力 0~1，敏 0~1，MaxHP 10~20' },
+  { cls:'劍士', type:'套服', name:'強化勇士鎧甲', en:'Reverse Taragon', req:'力量 370', atk:'力 +8，敏 +7，命 +3', speed:'—', growth:'力 0~1，敏 0~1，迴 1~2' },
+  { cls:'劍士', type:'手套', name:'強化勇士手套', en:'Reverse Bergamot', req:'力量 390', atk:'力 +6，敏 +4，MaxMP +25', speed:'—', growth:'力 0~1，敏 0~1，命 1~2' },
+  { cls:'劍士', type:'鞋子', name:'強化勇士靴', en:'Reverse Grabbe', req:'力量 390', atk:'力 +5，敏 +3，命 +1', speed:'—', growth:'力 0~1，敏 0~1，速 0~1，跳 0~1' },
+  { cls:'盜賊', type:'帽子', name:'強化迷蹤帽', en:'Reverse Chive', req:'敏 160，幸 300', atk:'幸 +5，敏 +4，MaxMP +30', speed:'—', growth:'幸 0~1，敏 0~1，力 0~1，MaxHP 20~30' },
+  { cls:'盜賊', type:'套服', name:'強化迷蹤服', en:'Reverse Prinsid', req:'敏 160，幸 300', atk:'幸 +7，敏 +5，迴 +4', speed:'—', growth:'幸 0~1，敏 0~1，力 0~1，迴 1~3' },
+  { cls:'盜賊', type:'手套', name:'強化迷蹤手套', en:'Reverse Lubav', req:'敏 160，幸 300', atk:'幸 +6，敏 +6，MaxMP +30', speed:'—', growth:'幸 0~1，敏 0~1，力 0~1，MaxHP 5~10' },
+  { cls:'盜賊', type:'鞋子', name:'強化迷蹤靴', en:'Reverse Moonsteed', req:'敏 160，幸 300', atk:'幸 +4，敏 +4，迴 +1', speed:'—', growth:'幸 0~1，敏 0~1，力 0~1，速 0~1，跳 0~1' },
+  { cls:'海盜', type:'帽子', name:'強化海王星帽', en:'Reverse Conrad Henkel', req:'力 120，敏 120', atk:'力 +5，敏 +5', speed:'—', growth:'力 0~1，敏 0~1，MaxHP 10~20' },
+  { cls:'海盜', type:'套服', name:'強化海王星服', en:'Reverse Burgunt', req:'力 120，敏 120', atk:'力 +7，敏 +7，MaxHP +30', speed:'—', growth:'力 0~1，敏 0~1，迴 1~3' },
+  { cls:'海盜', type:'手套', name:'強化海王星手套', en:'Reverse Charlston', req:'力 120，敏 120', atk:'力 +5，敏 +5，MaxHP +20', speed:'—', growth:'力 0~1，敏 0~1，MaxHP 5~10' },
+  { cls:'海盜', type:'鞋子', name:'強化海王星靴', en:'Reverse Faraon', req:'力 120，敏 120', atk:'力 +4，敏 +4，迴 +1', speed:'—', growth:'力 0~1，敏 0~1，速 0~1，跳 0~1' },
+  { cls:'劍士', type:'盾牌', name:'永恆勇士盾牌', en:'Timeless Kite Shield', req:'LV120，力 370', atk:'力+7，敏+5，迴+5，物防+100', speed:'—', growth:'力/敏 0~1，物防 5~10' },
+  { cls:'盜賊', type:'盾牌', name:'永恆迷蹤盾牌', en:'Timeless List', req:'LV120，敏 160，幸 300', atk:'幸+5，物防+84', speed:'—', growth:'力/敏/幸 0~1，物防 5~10' },
+];
+
+const BOSS_EQUIP = [
+  { cls:'全職業', type:'頭盔', name:'殘暴炎魔頭盔', en:"Zakum's Helmet", lv:'LV50', stats:'全屬+15，命/迴+20，物/魔防+150', qty:'10', src:'殘暴炎魔掉落' },
+  { cls:'全職業', type:'戒指', name:'殘暴炎魔戒指', en:"Zakum's Ring", lv:'LV80', stats:'單屬+1（隨機）', qty:'1', src:'殘暴炎魔掉落' },
+  { cls:'全職業', type:'耳環', name:'次元耳環', en:'Earring of Dimension', lv:'LV120', stats:'全屬+2，魔防+45，HP/MP+150', qty:'5', src:'困難拉圖斯掉落' },
+  { cls:'全職業', type:'眼飾', name:'拉圖斯標記', en:'Papulatus Mark', lv:'LV130', stats:'全屬+3，命/迴+3，魔防+20，HP/MP+200', qty:'3', src:'困難拉圖斯掉落' },
+  { cls:'全職業', type:'項鍊', name:'闇黑龍王項鍊', en:'Horntail Necklace', lv:'LV120', stats:'全屬+7，物/魔防+108，迴+24', qty:'3', src:'闇黑龍王掉落' },
+  { cls:'全職業', type:'披風', name:'闇黑龍王披風', en:'Horntail Wings', lv:'LV120', stats:'全屬+6，防+78，魔防+85', qty:'5', src:'闇黑龍王掉落' },
+  { cls:'劍士', type:'盾牌', name:'藍龍盾', en:'Blue Dragon Shield', lv:'LV110', stats:'力+7，敏+4，物防+78，魔防+30', qty:'7', src:'闇黑龍王掉落' },
+  { cls:'全職業', type:'肩膀', name:'染上毒霧的肩章', en:'Contaminated Shoulder Epaulets', lv:'LV110', stats:'全屬+6，HP+250，MP+250', qty:'3', src:'艾畢奈亞掉落' },
+  { cls:'全職業', type:'腰帶', name:'沉霜之霧腰帶', en:'Frost Mist Belt', lv:'LV110', stats:'全屬+5，HP+200，防+40，魔防+30', qty:'3', src:'艾畢奈亞掉落' },
+  { cls:'全職業', type:'戒指', name:"艾畢奈亞的戒指", en:"Ephenia's Ring", lv:'LV70', stats:'全屬+2', qty:'2', src:'艾畢奈亞掉落' },
+  { cls:'全職業', type:'臉飾', name:'狗鼻', en:'Doggy Mouth', lv:'LV130', stats:'全屬+4，物魔攻+1，防+1，迴+1', qty:'3', src:'黑道長老掉落' },
+  { cls:'全職業', type:'肩膀', name:'櫻花徽章', en:"Sakura's Crest", lv:'LV130', stats:'全屬+4，魔防+30，迴+15，跳+10', qty:'3', src:'黑道長老掉落' },
+  { cls:'劍士', type:'盾牌', name:'楓葉戰盾', en:'Maple Warrior Shield', lv:'LV64', stats:'力+2，防+54，魔防+22', qty:'10', src:'一周年活動商店' },
+  { cls:'法師', type:'盾牌', name:'楓葉法盾', en:'Maple Magician Shield', lv:'LV64', stats:'智+2，防+31，魔防+51', qty:'10', src:'一周年活動商店' },
+  { cls:'盜賊', type:'盾牌', name:'楓葉護腕', en:'Maple Thief Shield', lv:'LV64', stats:'幸+2，防+40，魔防+10', qty:'10', src:'一周年活動商店' },
+  { cls:'全職業', type:'披風', name:'楓葉披風', en:'Maple Cape', lv:'LV70', stats:'防+23，魔防+28，速+10，跳+5', qty:'5', src:'一周年活動商店' },
+  { cls:'全職業', type:'臉飾', name:'楓葉', en:'Maple Leaf', lv:'LV0', stats:'單屬+3（自選）', qty:'7', src:'一周年活動商店' },
+  { cls:'全職業', type:'耳環', name:'楓葉耳環', en:'Maple Earrings', lv:'LV70', stats:'全屬+1，魔防+50，HP/MP+25', qty:'5', src:'一周年活動商店' },
+];
+
+// ─── RENDER MATERIALS ───
+function renderMaterials(series) {
+  const grid = document.getElementById('mat-grid');
+  grid.innerHTML = MATERIALS[series].map(m => `
+    <div class="mat-card fade-up ${m.type === 'optional' ? 'optional' : ''}">
+      <div class="mat-card-label">${m.label}</div>
+      <div class="mat-card-name">${m.name}</div>
+      <span class="mat-card-qty">× ${m.qty}</span>
+      <div class="mat-card-note">${m.note}</div>
+    </div>
+  `).join('');
+}
+
+function selectSeries(btn, series) {
+  document.querySelectorAll('#mat-grid').forEach(() => {});
+  document.querySelectorAll('[onclick^="selectSeries"]').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderMaterials(series);
+}
+
+// ─── RENDER WEAPONS ───
+function renderWeapons(cls = '全部') {
+  const tbody = document.getElementById('weapon-tbody');
+  tbody.innerHTML = WEAPONS.map(w => `
+    <tr class="${cls !== '全部' && w.cls !== cls ? 'hidden' : ''}">
+      <td><span class="tag-class tag-${w.cls}">${w.cls}</span></td>
+      <td style="color:var(--text-dim)">${w.type}</td>
+      <td style="font-family:'Noto Serif TC',serif; font-weight:600;">${w.name}</td>
+      <td style="color:var(--text-dim); font-size:0.75rem;">${w.en}</td>
+      <td style="font-size:0.77rem; color:var(--text-dim);">${w.req}</td>
+      <td class="atk-badge">${w.atk}</td>
+      <td><span class="speed-badge">${w.speed}</span></td>
+      <td class="growth-text">${w.growth}</td>
+    </tr>
+  `).join('');
+}
+
+function filterClass(btn, cls) {
+  document.querySelectorAll('#class-filter .filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderWeapons(cls);
+}
+
+// ─── RENDER BOSS EQUIP ───
+function renderBossEquip(src = '全部') {
+  const grid = document.getElementById('equip-grid');
+  const filtered = src === '全部' ? BOSS_EQUIP : BOSS_EQUIP.filter(e => e.src.includes(src));
+  grid.innerHTML = filtered.map(e => `
+    <div class="equip-card fade-up">
+      <div class="equip-top">
+        <div>
+          <div class="equip-name">${e.name}</div>
+          <div class="equip-en">${e.en}</div>
+        </div>
+        <span class="equip-lv">${e.lv}</span>
+      </div>
+      <div class="equip-stats">${e.stats}</div>
+      <div class="equip-source">${e.src} &nbsp;<span style="color:var(--gold-dim); font-family:monospace; font-size:0.78rem;">限${e.qty}</span></div>
+    </div>
+  `).join('');
+}
+
+function filterBoss(btn, src) {
+  document.querySelectorAll('#boss-filter .filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderBossEquip(src);
+}
+
+// ─── FORGE CALCULATOR ───
+function updateCalc() {
+  const isMagic = document.querySelector('input[name=wtype]:checked').value === 'magic';
+
+  // toggle inputs
+  ['atk1-group','atk2-group'].forEach(id => document.getElementById(id).style.display = isMagic ? 'none' : 'block');
+  ['matk1-group','matk2-group'].forEach(id => document.getElementById(id).style.display = isMagic ? 'block' : 'none');
+
+  function calcPts(idx) {
+    let pts = 0;
+    if (isMagic) {
+      const matk = +document.getElementById(`matk${idx}`).value;
+      document.getElementById(`matk${idx}-v`).textContent = matk;
+      pts += matk * 2;
+    } else {
+      const atk = +document.getElementById(`atk${idx}`).value;
+      document.getElementById(`atk${idx}-v`).textContent = atk;
+      pts += atk * 4;
+    }
+    const main = +document.getElementById(`main${idx}`).value;
+    const sub  = +document.getElementById(`sub${idx}`).value;
+    document.getElementById(`main${idx}-v`).textContent = main;
+    document.getElementById(`sub${idx}-v`).textContent = sub;
+    pts += (main - 3) * 2;   // main starts at 3 base
+    pts += sub;
+    // base from minimum
+    // recalc properly: main attr is 3~6, each above base (3) = 2pts
+    // but looking at rules: 主屬每點(3~6) = 2分 (MAX 12) means range is 0~6 points total for 6 values
+    // Actually the scoring is: main pts = main_val * 2 (with base at 3 = 6pts minimum for phys, 
+    // but rules say MAX 12 for 6pts range — so scoring the full value 3*2=6 to 6*2=12
+    pts = 0;
+    if (isMagic) {
+      pts += +document.getElementById(`matk${idx}`).value * 2;
+    } else {
+      pts += +document.getElementById(`atk${idx}`).value * 4;
+    }
+    pts += main * 2;  // main 3~6, score 6~12
+    pts += sub;
+    return pts;
+  }
+
+  const p1 = calcPts(1);
+  const p2 = calcPts(2);
+  const total = p1 + p2;
+  const sThresh = isMagic ? 34 : 33;
+
+  document.getElementById('pts1').textContent = p1;
+  document.getElementById('pts2').textContent = p2;
+  document.getElementById('r-pts1').textContent = p1;
+  document.getElementById('r-pts2').textContent = p2;
+  document.getElementById('r-total').textContent = total;
+
+  const verdictEl = document.getElementById('verdict-box');
+  const w1S = p1 >= sThresh, w2S = p2 >= sThresh;
+  if (w1S || w2S) {
+    verdictEl.className = 'verdict s';
+    const which = w1S && w2S ? '兩把均' : w1S ? '第一把' : '第二把';
+    verdictEl.textContent = `🏆 ${which}達到 S 級門檻（≥${sThresh} pts）！直接領取 S 級鍛刀師獎`;
+  } else {
+    verdictEl.className = 'verdict normal';
+    verdictEl.textContent = `合計 ${total} pts ・距 S 級 (${sThresh}) 尚差 ${sThresh - Math.max(p1, p2)} pts（單把最高）`;
+  }
+}
+
+// ─── INIT ───
+renderMaterials('reverse');
+renderWeapons();
+renderBossEquip();
+updateCalc();
+</script>
+<!-- ═══════ FIREBASE + CHECKIN LOGIC ═══════ -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+import {
+  getFirestore,
+  collection, addDoc, onSnapshot,
+  doc, deleteDoc, query, orderBy, where, getDocs
+} from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+// ─── FIREBASE CONFIG ───
+// 請把下面換成你自己的 Firebase 專案設定
+const firebaseConfig = {
+  apiKey:            "AIzaSyCXQE91NPd2A7kfwqezUhHyGIq_ZvLRv0w",
+  authDomain:        "maplestory-tracker-5e59d.firebaseapp.com",
+  projectId:         "maplestory-tracker-5e59d",
+  storageBucket:     "maplestory-tracker-5e59d.firebasestorage.app",
+  messagingSenderId: "892511796693",
+  appId:             "1:892511796693:web:eabe9267050972e6eed15c"
+};
+
+const COLL = 'forgeCheckin';   // Firestore collection name
+const USERS_COLL = 'forgeUsers'; // users collection (username -> hashed password)
+
+// ─── INIT ───
+const fbApp = initializeApp(firebaseConfig, 'forge-checkin');
+const db    = getFirestore(fbApp);
+
+// ─── SIMPLE AUTH (localStorage session + Firestore users) ───
+// Password is SHA-256 hashed client-side before storing
+async function sha256(str) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
+}
+
+let currentUsername = null;
+
+function getSession() {
+  try { return JSON.parse(localStorage.getItem('forge_session') || 'null'); } catch { return null; }
+}
+function setSession(u) { localStorage.setItem('forge_session', JSON.stringify(u)); }
+function clearSession() { localStorage.removeItem('forge_session'); }
+
+// Restore session on load
+const saved = getSession();
+if (saved?.username) {
+  currentUsername = saved.username;
+  showLoggedIn(currentUsername);
+}
+
+// ─── AUTH UI ───
+window.switchAuthTab = function(tab) {
+  document.getElementById('auth-login').style.display    = tab === 'login'    ? '' : 'none';
+  document.getElementById('auth-register').style.display = tab === 'register' ? '' : 'none';
+  document.getElementById('atab-login').classList.toggle('active',    tab === 'login');
+  document.getElementById('atab-register').classList.toggle('active', tab === 'register');
+};
+
+window.doLogin = async function() {
+  const username = document.getElementById('login-user').value.trim();
+  const pass     = document.getElementById('login-pass').value;
+  const msgEl    = document.getElementById('login-msg');
+  const btn      = document.getElementById('login-btn');
+  if (!username || !pass) { showMsg(msgEl, '請填入帳號與密碼', 'err'); return; }
+  btn.disabled = true; btn.textContent = '登入中…';
+  try {
+    const hash = await sha256(pass);
+    const snap = await getDocs(query(collection(db, USERS_COLL), where('username','==',username)));
+    if (snap.empty) { showMsg(msgEl, '❌ 帳號不存在', 'err'); return; }
+    const user = snap.docs[0].data();
+    if (user.passwordHash !== hash) { showMsg(msgEl, '❌ 密碼錯誤', 'err'); return; }
+    currentUsername = username;
+    setSession({ username });
+    showLoggedIn(username);
+    showMsg(msgEl, '', '');
+  } catch(e) { showMsg(msgEl, '❌ ' + e.message, 'err'); }
+  finally { btn.disabled = false; btn.textContent = '登入'; }
+};
+
+window.doRegister = async function() {
+  const username = document.getElementById('reg-user').value.trim();
+  const pass     = document.getElementById('reg-pass').value;
+  const pass2    = document.getElementById('reg-pass2').value;
+  const msgEl    = document.getElementById('reg-msg');
+  const btn      = document.getElementById('reg-btn');
+  if (!username) { showMsg(msgEl, '請輸入角色名稱', 'err'); return; }
+  if (pass.length < 6) { showMsg(msgEl, '密碼至少 6 個字元', 'err'); return; }
+  if (pass !== pass2)  { showMsg(msgEl, '兩次密碼不一致', 'err'); return; }
+  btn.disabled = true; btn.textContent = '建立中…';
+  try {
+    const existing = await getDocs(query(collection(db, USERS_COLL), where('username','==',username)));
+    if (!existing.empty) { showMsg(msgEl, '❌ 此名稱已被使用', 'err'); return; }
+    const hash = await sha256(pass);
+    await addDoc(collection(db, USERS_COLL), {
+      username, passwordHash: hash, createdAt: Date.now()
+    });
+    currentUsername = username;
+    setSession({ username });
+    showLoggedIn(username);
+    showMsg(msgEl, '', '');
+  } catch(e) { showMsg(msgEl, '❌ ' + e.message, 'err'); }
+  finally { btn.disabled = false; btn.textContent = '建立帳號'; }
+};
+
+window.doLogout = function() {
+  currentUsername = null;
+  clearSession();
+  document.getElementById('auth-panel').style.display = '';
+  document.getElementById('logged-bar').classList.remove('show');
+  document.getElementById('submit-panel').style.display = 'none';
+  document.getElementById('my-subs-wrap').style.display = 'none';
+  document.getElementById('auth-status-nav').textContent = '';
+};
+
+function showLoggedIn(username) {
+  document.getElementById('auth-panel').style.display = 'none';
+  document.getElementById('lb-username').textContent = username;
+  document.getElementById('logged-bar').classList.add('show');
+  document.getElementById('submit-panel').style.display = '';
+  document.getElementById('my-subs-wrap').style.display = '';
+  document.getElementById('auth-status-nav').textContent = '👤 ' + username;
+  renderMySubmissions();
+}
+
+function showMsg(el, txt, cls) {
+  el.textContent = txt;
+  el.className = 'auth-msg ' + (cls || '');
+}
+
+// ─── IMAGE COMPRESS ───
+function compressImage(dataUrl, maxW = 800) {
+  return new Promise(resolve => {
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      let w = img.width, h = img.height;
+      if (w > maxW) { h = Math.round(h * maxW / w); w = maxW; }
+      canvas.width = w; canvas.height = h;
+      canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+      resolve(canvas.toDataURL('image/jpeg', 0.75));
+    };
+    img.src = dataUrl;
+  });
+}
+
+// ─── SCORE CALC (matches forging rules) ───
+function calcScore(wtype, atk, matk, main, sub) {
+  let pts = 0;
+  if (wtype === 'physical') pts += atk * 4;
+  else pts += matk * 2;
+  pts += main * 2;
+  pts += sub;
+  const sThresh = wtype === 'magic' ? 34 : 33;
+  return { pts, isS: pts >= sThresh, sThresh };
+}
+
+// ─── LIVE PREVIEW IN SUBMIT FORM ───
+window.ciCalc = function() {
+  const wtype = document.getElementById('ci-wtype').value;
+  const isMag = wtype === 'magic';
+  document.getElementById('ci-atk-group').style.display  = isMag ? 'none' : '';
+  document.getElementById('ci-matk-group').style.display = isMag ? '' : 'none';
+
+  const atk  = parseInt(document.getElementById('ci-atk').value)  || 0;
+  const matk = parseInt(document.getElementById('ci-matk').value) || 3;
+  const main = parseInt(document.getElementById('ci-main').value) || 3;
+  const sub  = parseInt(document.getElementById('ci-sub').value)  || 0;
+
+  const { pts, isS, sThresh } = calcScore(wtype, atk, matk, main, sub);
+  const basePts = isMag ? matk * 2 : atk * 4;
+
+  document.getElementById('ci-base-pts').textContent = basePts;
+  document.getElementById('ci-main-pts').textContent = main * 2;
+  document.getElementById('ci-sub-pts').textContent  = sub;
+  document.getElementById('ci-total-pts').textContent = pts;
+  const sLabel = document.getElementById('ci-s-label');
+  sLabel.textContent  = isS ? '🏆 S 級！' : '普通';
+  sLabel.className    = 'pp-s ' + (isS ? 'yes' : 'no');
+  document.getElementById('ci-s-thresh').textContent = `門檻 ${sThresh} pts`;
+};
+ciCalc();
+
+// ─── IMAGE PREVIEW ───
+window.previewImg = function(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const img = document.getElementById('preview-img');
+    img.src = e.target.result; img.style.display = 'block';
+  };
+  reader.readAsDataURL(file);
+};
+
+// Drag-and-drop on upload zone
+const uploadZone = document.getElementById('upload-zone');
+uploadZone.addEventListener('dragover', e => { e.preventDefault(); uploadZone.classList.add('drag'); });
+uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('drag'));
+uploadZone.addEventListener('drop', e => {
+  e.preventDefault(); uploadZone.classList.remove('drag');
+  const file = e.dataTransfer.files[0];
+  if (file && file.type.startsWith('image/')) {
+    const dt = new DataTransfer(); dt.items.add(file);
+    document.getElementById('ci-img').files = dt.files;
+    const reader = new FileReader();
+    reader.onload = ev => { const img = document.getElementById('preview-img'); img.src = ev.target.result; img.style.display = 'block'; };
+    reader.readAsDataURL(file);
+  }
+});
+
+// ─── SUBMIT ───
+window.submitCheckin = async function() {
+  if (!currentUsername) { alert('請先登入！'); return; }
+  const wtype = document.getElementById('ci-wtype').value;
+  const wname = document.getElementById('ci-wname').value.trim();
+  const atk   = parseInt(document.getElementById('ci-atk').value)  || 0;
+  const matk  = parseInt(document.getElementById('ci-matk').value) || 3;
+  const main  = parseInt(document.getElementById('ci-main').value) || 3;
+  const sub   = parseInt(document.getElementById('ci-sub').value)  || 0;
+
+  // Validate ranges
+  if (wtype === 'physical' && (atk < 0 || atk > 6)) { showSubmitMsg('攻擊值需在 0–6 之間', 'err'); return; }
+  if (wtype === 'magic' && (matk < 3 || matk > 12))  { showSubmitMsg('魔攻值需在 3–12 之間', 'err'); return; }
+  if (main < 3 || main > 6) { showSubmitMsg('主屬需在 3–6 之間', 'err'); return; }
+  if (sub < 0 || sub > 3)   { showSubmitMsg('副屬需在 0–3 之間', 'err'); return; }
+
+  const { pts, isS } = calcScore(wtype, atk, matk, main, sub);
+  const btn = document.getElementById('submit-btn');
+  btn.disabled = true; btn.textContent = '上傳中…';
+  showSubmitMsg('處理圖片中…', '');
+
+  try {
+    // Check existing submission count for this user
+    const mySnap = await getDocs(query(collection(db, COLL), where('username','==',currentUsername)));
+    if (mySnap.size >= 2) {
+      showSubmitMsg('❌ 最多提交 2 把武器，請先刪除舊紀錄', 'err');
+      return;
+    }
+
+    // Compress image
+    let imageData = null;
+    const fileInput = document.getElementById('ci-img');
+    if (fileInput.files && fileInput.files[0]) {
+      const reader = new FileReader();
+      const base64 = await new Promise(res => { reader.onload = e => res(e.target.result); reader.readAsDataURL(fileInput.files[0]); });
+      imageData = await compressImage(base64, 900);
+    }
+
+    await addDoc(collection(db, COLL), {
+      username: currentUsername,
+      weaponType: wtype,
+      weaponName: wname || (wtype === 'physical' ? '物理武器' : '魔法武器'),
+      atk, matk, main, sub, pts, isS,
+      image: imageData,
+      submittedAt: Date.now(),
+      // Discord bot can also write here with same schema
+    });
+
+    showSubmitMsg('✅ 成功提交！', 'ok');
+    // Reset form
+    document.getElementById('ci-wname').value = '';
+    document.getElementById('ci-atk').value   = 0;
+    document.getElementById('ci-matk').value  = 3;
+    document.getElementById('ci-main').value  = 3;
+    document.getElementById('ci-sub').value   = 0;
+    document.getElementById('preview-img').style.display = 'none';
+    fileInput.value = '';
+    ciCalc();
+  } catch(e) { showSubmitMsg('❌ ' + e.message, 'err'); }
+  finally { btn.disabled = false; btn.textContent = '🚀 提交成績'; }
+};
+
+function showSubmitMsg(txt, cls) {
+  const el = document.getElementById('submit-msg');
+  el.textContent = txt; el.className = 'submit-msg ' + (cls || '');
+}
+
+// ─── DELETE MY SUBMISSION ───
+window.deleteSubmission = async function(docId) {
+  if (!confirm('確定要刪除這筆紀錄嗎？')) return;
+  try {
+    await deleteDoc(doc(db, COLL, docId));
+  } catch(e) { alert('刪除失敗：' + e.message); }
+};
+
+// ─── RENDER MY SUBMISSIONS ───
+function renderMySubmissions() {
+  if (!currentUsername) return;
+  const q = query(collection(db, COLL), where('username','==',currentUsername));
+  onSnapshot(q, snap => {
+    const records = [];
+    snap.forEach(d => records.push({ id: d.id, ...d.data() }));
+    records.sort((a,b) => b.submittedAt - a.submittedAt);
+    const listEl = document.getElementById('my-sub-list');
+    if (!records.length) {
+      listEl.innerHTML = '<div style="font-size:0.8rem;color:var(--text-dim);">尚無提交紀錄</div>';
+      return;
+    }
+    listEl.innerHTML = records.map(r => `
+      <div class="my-sub-item">
+        <div>
+          <span style="color:var(--text); font-weight:600;">${esc(r.weaponName)}</span>
+          <span style="font-size:0.72rem; color:var(--text-dim); margin-left:0.5rem;">${r.weaponType === 'magic' ? '魔法' : '物理'}</span>
+          ${r.isS ? '<span class="s-badge" style="margin-left:0.4rem;">S 級</span>' : ''}
+        </div>
+        <div style="display:flex; align-items:center; gap:0.7rem;">
+          <span class="my-sub-pts">${r.pts} pts</span>
+          ${r.image ? `<span class="proof-link" onclick="openLightbox('${r.id}')">截圖</span>` : ''}
+          <button class="my-sub-del" onclick="deleteSubmission('${r.id}')">刪除</button>
+        </div>
+      </div>
+    `).join('');
+  });
+}
+
+// ─── REAL-TIME LEADERBOARD ───
+// Aggregate: per player, sum top-2 pts; determine S-level status
+const lbQuery = query(collection(db, COLL), orderBy('submittedAt', 'desc'));
+onSnapshot(lbQuery, snap => {
+  const byPlayer = {};
+  snap.forEach(d => {
+    const r = { id: d.id, ...d.data() };
+    if (!byPlayer[r.username]) byPlayer[r.username] = [];
+    byPlayer[r.username].push(r);
+  });
+
+  // Build leaderboard rows (each player: sum of up to 2 weapons)
+  const rows = Object.entries(byPlayer).map(([username, weapons]) => {
+    weapons.sort((a,b) => b.pts - a.pts);
+    const w1 = weapons[0] || null;
+    const w2 = weapons[1] || null;
+    const totalPts = (w1?.pts || 0) + (w2?.pts || 0);
+    const hasS = weapons.some(w => w.isS);
+    // Tiebreaker fields
+    const totalMain = weapons.reduce((s,w) => s + (w.main||0), 0);
+    const totalAtkEq = weapons.reduce((s,w) => s + (w.weaponType==='physical' ? (w.atk||0) : Math.floor((w.matk||0)/2)), 0);
+    const totalSub   = weapons.reduce((s,w) => s + (w.sub||0), 0);
+    const maxPts     = Math.max(...weapons.map(w => w.pts));
+    return { username, w1, w2, totalPts, hasS, totalMain, totalAtkEq, totalSub, maxPts };
+  });
+
+  // Sort: S-level first (by totalPts), then non-S (by totalPts), then tiebreakers
+  const sRows    = rows.filter(r => r.hasS).sort(lbSort);
+  const nonSRows = rows.filter(r => !r.hasS).sort(lbSort);
+  const sorted = [...sRows, ...nonSRows];
+
+  document.getElementById('lb-count').textContent = `共 ${sorted.length} 位參賽者`;
+  const lbBody = document.getElementById('lb-body');
+  if (!sorted.length) { lbBody.innerHTML = '<div class="lb-empty">🔨 還沒有人提交成績，來當第一個吧！</div>'; return; }
+
+  lbBody.innerHTML = sorted.map((r, i) => {
+    const rankCls = i === 0 ? 'r1' : i === 1 ? 'r2' : i === 2 ? 'r3' : '';
+    const rankTxt = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : i + 1;
+    const w1Name = r.w1 ? esc(r.w1.weaponName) : '—';
+    const w2Name = r.w2 ? esc(r.w2.weaponName) : '—';
+    const atkDisplay = r.w1 ? (r.w1.weaponType === 'magic' ? `魔${r.w1.matk}` : `攻${r.w1.atk}`) + (r.w2 ? (r.w2.weaponType === 'magic' ? `/魔${r.w2.matk}` : `/攻${r.w2.atk}`) : '') : '—';
+    const proofHtml = r.w1?.image || r.w2?.image
+      ? `<span class="proof-link" onclick="openLightboxById('${r.w1?.id}','${r.w2?.id}')">查看</span>`
+      : '<span style="color:var(--text-dim);font-size:0.72rem;">無</span>';
+    return `
+      <div class="lb-row">
+        <div class="rank-num ${rankCls}">${rankTxt}</div>
+        <div class="lb-player">${esc(r.username)}${r.hasS ? ' <span class="s-badge">S</span>' : ''}</div>
+        <div class="lb-mono lb-col-hide" style="font-size:0.72rem; color:var(--text-dim);">${w1Name}${r.w2 ? '<br>'+w2Name : ''}</div>
+        <div class="lb-mono lb-col-hide">${atkDisplay}</div>
+        <div class="lb-mono lb-col-hide">${(r.w1?.main||'—')}${r.w2 ? '/'+(r.w2?.main||'—') : ''}</div>
+        <div class="lb-mono lb-col-hide">${(r.w1?.sub??'—')}${r.w2 ? '/'+(r.w2?.sub??'—') : ''}</div>
+        <div class="lb-total-pts">${r.totalPts}</div>
+        <div>${r.hasS ? '<span class="s-badge">S 級</span>' : '<span style="color:var(--text-dim);font-size:0.75rem;">—</span>'}</div>
+        <div>${proofHtml}</div>
+      </div>
+    `;
+  }).join('');
+});
+
+function lbSort(a, b) {
+  if (b.totalPts !== a.totalPts) return b.totalPts - a.totalPts;
+  if (b.totalMain !== a.totalMain) return b.totalMain - a.totalMain;
+  if (b.totalAtkEq !== a.totalAtkEq) return b.totalAtkEq - a.totalAtkEq;
+  if (b.totalSub !== a.totalSub) return b.totalSub - a.totalSub;
+  return b.maxPts - a.maxPts;
+}
+
+// ─── LIGHTBOX ───
+// Store all records for lightbox lookup
+const allRecordsMap = {};
+const allRecQuery = query(collection(db, COLL));
+onSnapshot(allRecQuery, snap => { snap.forEach(d => { allRecordsMap[d.id] = d.data(); }); });
+
+window.openLightbox = function(id) {
+  const r = allRecordsMap[id];
+  if (r?.image) { document.getElementById('lightbox-img').src = r.image; document.getElementById('lightbox').classList.add('open'); }
+  else alert('此紀錄沒有附上截圖');
+};
+window.openLightboxById = function(id1, id2) {
+  const r1 = id1 && id1 !== 'null' ? allRecordsMap[id1] : null;
+  const r2 = id2 && id2 !== 'null' ? allRecordsMap[id2] : null;
+  const img = (r1?.image) || (r2?.image);
+  if (img) { document.getElementById('lightbox-img').src = img; document.getElementById('lightbox').classList.add('open'); }
+  else alert('此玩家尚未上傳截圖');
+};
+window.closeLightbox = function() {
+  document.getElementById('lightbox').classList.remove('open');
+  document.getElementById('lightbox-img').src = '';
+};
+
+function esc(str) {
+  return (str||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// ─── DISCORD BOT NOTE ───
+// The Discord bot should write to the same Firestore collection with this schema:
+// {
+//   username: "玩家名稱",     // must match a registered username
+//   weaponType: "physical",   // or "magic"
+//   weaponName: "強化玄冥劍",
+//   atk: 6,                   // 0-6 (physical only)
+//   matk: 12,                 // 3-12 (magic only)
+//   main: 6,                  // 3-6
+//   sub: 3,                   // 0-3
+//   pts: 39,                  // calculated score
+//   isS: true,                // pts >= threshold
+//   image: "base64...",       // optional, compressed image from Discord attachment
+//   submittedAt: 1718000000000 // Date.now()
+// }
+// Discord bot commands example:
+// !打卡 [attach screenshot]
+// Bot prompts for: 武器類型 / 攻擊 / 主屬 / 副屬
+// Then calculates pts and writes to Firestore
+
+</script>
+</body>
+</html>
