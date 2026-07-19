@@ -867,17 +867,7 @@
   <!-- Materials -->
   <div class="section-header">
     <h2>合成材料</h2>
-    <span>LV120 強化 / 永恆系列</span>
-  </div>
-
-  <div class="note-box">
-    永恆 (Timeless) vs 強化 (Reverse)：永恆攻擊力多 2、魔攻多 5，並可多成長 2 階段，需等粉豆版本開放。
-  </div>
-
-  <div style="display:flex; gap:1rem; margin-bottom:1rem; flex-wrap:wrap;">
-    <span style="font-size:0.8rem; color:var(--text-dim);">選擇系列：</span>
-    <button class="filter-btn active" onclick="selectSeries(this,'reverse')">LV120 強化系列</button>
-    <button class="filter-btn" onclick="selectSeries(this,'timeless')">LV120 永恆系列</button>
+    <span>LV120 強化系列</span>
   </div>
 
   <div class="material-grid" id="mat-grid">
@@ -1330,11 +1320,6 @@ const MATERIALS = {
     { label:'素材', name:'LV110 武器', qty:'1', note:'神木村製作／闇黑龍王掉落，未強化', type:'optional' },
     { label:'素材', name:'LV110 該部位裝備', qty:'1', note:'闇黑龍王掉落，未強化', type:'optional' },
     { label:'選用', name:'催化劑', qty:'選用', note:'可能調整屬性，10% 失敗物品消失', type:'optional' },
-  ],
-  timeless: [
-    { label:'必備', name:'時間水晶', qty:'2', note:'粉豆（皮卡啾）掉落，可交易' },
-    { label:'必備', name:'時間碎片（武器）', qty:'50', note:'時間神殿怪物掉落' },
-    { label:'素材', name:'LV120 強化系列武器', qty:'1', note:'時間神殿合成', type:'optional' },
   ]
 };
 
@@ -1378,10 +1363,6 @@ const WEAPONS = [
   { cls:'海盜',  type:'套服',  name:'強化海王星服',  en:'Reverse Burgunt',       req:'力量 120，敏捷 120', atk:'力+7，敏+7，MaxHP+30',     speed:'—', growth:'力量 0~1，敏捷 0~1，迴避 1~3' },
   { cls:'海盜',  type:'手套',  name:'強化海王星手套', en:'Reverse Charlston',    req:'力量 120，敏捷 120', atk:'力+5，敏+5，MaxHP+20',     speed:'—', growth:'力量 0~1，敏捷 0~1，MaxHP 5~10' },
   { cls:'海盜',  type:'鞋子',  name:'強化海王星靴',  en:'Reverse Faraon',        req:'力量 120，敏捷 120', atk:'力+4，敏+4，迴+1',         speed:'—', growth:'力量 0~1，敏捷 0~1，速度 0~1，跳躍 0~1' },
-  // ── 永恆盾牌 ──
-  { cls:'劍士',  type:'盾牌',  name:'永恆勇士盾牌',  en:'Timeless Kite Shield',  req:'LV120，力量 370',    atk:'力+7，敏+5，迴+5，物防+100，魔防+35', speed:'—', growth:'力/敏 0~1，物防 5~10' },
-  { cls:'法師',  type:'盾牌',  name:'永恆奧丁盾牌',  en:'Timeless Prelude',      req:'LV120，智力 368，幸運 120', atk:'智+5，物防+60，魔防+110', speed:'—', growth:'智/幸 0~1，物防 5~10' },
-  { cls:'盜賊',  type:'盾牌',  name:'永恆迷蹤盾牌',  en:'Timeless List',         req:'LV120，敏捷 160，幸運 300', atk:'幸+5，物防+84',     speed:'—', growth:'力/敏/幸 0~1，物防 5~10' },
 ];
 
 const BOSS_EQUIP = [
