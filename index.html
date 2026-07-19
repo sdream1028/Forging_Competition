@@ -275,11 +275,11 @@
     font-weight: 700;
     letter-spacing: 0.06em;
   }
-  .tag-劍士 { background: rgba(224,92,110,0.2); color: #e05c6e; }
-  .tag-盜賊 { background: rgba(78,205,196,0.15); color: var(--jade); }
-  .tag-海盜 { background: rgba(200,168,75,0.15); color: var(--gold); }
-  .tag-弓手 { background: rgba(130,200,100,0.15); color: #82c864; }
-  .tag-法師 { background: rgba(150,100,220,0.18); color: #b07ce8; }
+  .tag-劍士  { background: rgba(224,92,110,0.2);   color: #e05c6e; }
+  .tag-盜賊  { background: rgba(78,205,196,0.15);  color: var(--jade); }
+  .tag-海盜  { background: rgba(200,168,75,0.15);  color: var(--gold); }
+  .tag-弓箭手 { background: rgba(130,200,100,0.15); color: #82c864; }
+  .tag-法師  { background: rgba(150,100,220,0.18); color: #b07ce8; }
   .atk-badge {
     font-family: 'Source Code Pro', monospace;
     font-weight: 600;
@@ -895,10 +895,10 @@
   <div class="filter-bar" id="class-filter">
     <button class="filter-btn active" onclick="filterClass(this,'全部')">全部</button>
     <button class="filter-btn" onclick="filterClass(this,'劍士')">劍士</button>
+    <button class="filter-btn" onclick="filterClass(this,'弓箭手')">弓箭手</button>
+    <button class="filter-btn" onclick="filterClass(this,'法師')">法師</button>
     <button class="filter-btn" onclick="filterClass(this,'盜賊')">盜賊</button>
     <button class="filter-btn" onclick="filterClass(this,'海盜')">海盜</button>
-    <button class="filter-btn" onclick="filterClass(this,'弓手')">弓手</button>
-    <button class="filter-btn" onclick="filterClass(this,'法師')">法師</button>
   </div>
 
   <div class="table-wrap">
@@ -910,9 +910,9 @@
           <th>中文名稱</th>
           <th>英文名稱</th>
           <th>所需屬性</th>
-          <th>主屬攻擊</th>
+          <th>主要詞綴</th>
           <th>攻速</th>
-          <th>成長屬性</th>
+          <th>成長屬性（每次升級）</th>
         </tr>
       </thead>
       <tbody id="weapon-tbody">
@@ -1339,33 +1339,49 @@ const MATERIALS = {
 };
 
 const WEAPONS = [
-  { cls:'劍士', type:'單手劍', name:'強化破甲劍', en:'Reverse Executioners', req:'力量 340', atk:'攻擊力 +108', speed:'快(5)', growth:'攻 0~2，力 1~2，敏 0~1' },
-  { cls:'劍士', type:'雙手劍', name:'強化玄冥劍', en:'Reverse Nibleheim', req:'力量 370', atk:'攻擊力 +110', speed:'普通(6)', growth:'攻 0~2，力 1~2，敏 0~1' },
-  { cls:'劍士', type:'單手斧', name:'強化斷蝕斧', en:'Reverse Bardiche', req:'力量 350', atk:'攻擊力 +108', speed:'普通(6)', growth:'攻 0~2，力 1~2，敏 0~1' },
-  { cls:'劍士', type:'雙手斧', name:'強化碎黿斧', en:'Reverse Tabarzin', req:'力量 370', atk:'攻擊力 +112', speed:'普通(6)', growth:'攻 0~2，力 1~2，敏 0~1' },
-  { cls:'劍士', type:'單手棍', name:'強化驚破天', en:'Reverse Allargando', req:'力量 290', atk:'攻擊力 +108', speed:'普通(6)', growth:'攻 0~2，力 1~2，敏 0~1' },
-  { cls:'劍士', type:'雙手棍', name:'強化威震天', en:'Reverse Bellocce', req:'力量 370', atk:'攻擊力 +112', speed:'慢(7)', growth:'攻 0~2，力 1~2，敏 0~1' },
-  { cls:'劍士', type:'槍', name:'強化顯聖槍', en:'Reverse Alchupiz', req:'力量 370', atk:'攻擊力 +112', speed:'慢(7)', growth:'攻 0~2，力 1~2，敏 0~1' },
-  { cls:'劍士', type:'矛', name:'強化神光戟', en:'Reverse Diesra', req:'力量 370', atk:'攻擊力 +112', speed:'更慢(9)', growth:'攻 0~2，力 1~2，敏 0~1' },
-  { cls:'盜賊', type:'短劍', name:'強化屠龍匕', en:'Reverse Pescas', req:'力量 75，敏捷 160', atk:'攻擊力 +105', speed:'快(4)', growth:'攻 0~2，幸 1~2，敏 0~2' },
-  { cls:'盜賊', type:'拳刃', name:'強化斬首刃', en:'Reverse Killic', req:'敏捷 160，幸運 290', atk:'攻擊力 +103', speed:'快(4)', growth:'攻 0~2，幸 1~2，敏 0~2' },
-  { cls:'盜賊', type:'拳套', name:'強化紫龍拳套', en:'Reverse Lampion', req:'敏捷 160，幸運 350', atk:'攻 +54，幸 +8，迴 +8', speed:'快(4)', growth:'攻 0~2，幸 1~2，敏 0~2' },
-  { cls:'海盜', type:'指虎', name:'強化孔雀翎', en:'Reverse Equinox', req:'力量 330，敏捷 120', atk:'攻擊力 +82', speed:'快(5)', growth:'攻 0~2，敏 1~2，力 0~1' },
-  { cls:'海盜', type:'火槍', name:'強化鳳凰火槍', en:'Reverse Blindness', req:'力量 120，敏捷 335', atk:'攻擊力 +82', speed:'快(5)', growth:'攻 0~2，敏 1~2，力 0~1' },
-  { cls:'劍士', type:'帽子', name:'強化勇士頭盔', en:'Reverse Fennel', req:'力量 330', atk:'力量 +6', speed:'—', growth:'力 0~1，敏 0~1，MaxHP 10~20' },
-  { cls:'劍士', type:'套服', name:'強化勇士鎧甲', en:'Reverse Taragon', req:'力量 370', atk:'力 +8，敏 +7，命 +3', speed:'—', growth:'力 0~1，敏 0~1，迴 1~2' },
-  { cls:'劍士', type:'手套', name:'強化勇士手套', en:'Reverse Bergamot', req:'力量 390', atk:'力 +6，敏 +4，MaxMP +25', speed:'—', growth:'力 0~1，敏 0~1，命 1~2' },
-  { cls:'劍士', type:'鞋子', name:'強化勇士靴', en:'Reverse Grabbe', req:'力量 390', atk:'力 +5，敏 +3，命 +1', speed:'—', growth:'力 0~1，敏 0~1，速 0~1，跳 0~1' },
-  { cls:'盜賊', type:'帽子', name:'強化迷蹤帽', en:'Reverse Chive', req:'敏 160，幸 300', atk:'幸 +5，敏 +4，MaxMP +30', speed:'—', growth:'幸 0~1，敏 0~1，力 0~1，MaxHP 20~30' },
-  { cls:'盜賊', type:'套服', name:'強化迷蹤服', en:'Reverse Prinsid', req:'敏 160，幸 300', atk:'幸 +7，敏 +5，迴 +4', speed:'—', growth:'幸 0~1，敏 0~1，力 0~1，迴 1~3' },
-  { cls:'盜賊', type:'手套', name:'強化迷蹤手套', en:'Reverse Lubav', req:'敏 160，幸 300', atk:'幸 +6，敏 +6，MaxMP +30', speed:'—', growth:'幸 0~1，敏 0~1，力 0~1，MaxHP 5~10' },
-  { cls:'盜賊', type:'鞋子', name:'強化迷蹤靴', en:'Reverse Moonsteed', req:'敏 160，幸 300', atk:'幸 +4，敏 +4，迴 +1', speed:'—', growth:'幸 0~1，敏 0~1，力 0~1，速 0~1，跳 0~1' },
-  { cls:'海盜', type:'帽子', name:'強化海王星帽', en:'Reverse Conrad Henkel', req:'力 120，敏 120', atk:'力 +5，敏 +5', speed:'—', growth:'力 0~1，敏 0~1，MaxHP 10~20' },
-  { cls:'海盜', type:'套服', name:'強化海王星服', en:'Reverse Burgunt', req:'力 120，敏 120', atk:'力 +7，敏 +7，MaxHP +30', speed:'—', growth:'力 0~1，敏 0~1，迴 1~3' },
-  { cls:'海盜', type:'手套', name:'強化海王星手套', en:'Reverse Charlston', req:'力 120，敏 120', atk:'力 +5，敏 +5，MaxHP +20', speed:'—', growth:'力 0~1，敏 0~1，MaxHP 5~10' },
-  { cls:'海盜', type:'鞋子', name:'強化海王星靴', en:'Reverse Faraon', req:'力 120，敏 120', atk:'力 +4，敏 +4，迴 +1', speed:'—', growth:'力 0~1，敏 0~1，速 0~1，跳 0~1' },
-  { cls:'劍士', type:'盾牌', name:'永恆勇士盾牌', en:'Timeless Kite Shield', req:'LV120，力 370', atk:'力+7，敏+5，迴+5，物防+100', speed:'—', growth:'力/敏 0~1，物防 5~10' },
-  { cls:'盜賊', type:'盾牌', name:'永恆迷蹤盾牌', en:'Timeless List', req:'LV120，敏 160，幸 300', atk:'幸+5，物防+84', speed:'—', growth:'力/敏/幸 0~1，物防 5~10' },
+  // ── 武器 ──
+  { cls:'劍士',  type:'單手劍', name:'強化破甲劍',    en:'Reverse Executioners',  req:'力量 340',           atk:'攻擊力 +108',             speed:'快(5)',   growth:'魔攻 1~4，智力 1~2，幸運 0~1' },
+  { cls:'劍士',  type:'雙手劍', name:'強化玄冥劍',    en:'Reverse Nibleheim',     req:'力量 370',           atk:'攻擊力 +110',             speed:'普通(6)', growth:'攻擊力 0~2，力量 1~2，敏捷 0~1' },
+  { cls:'劍士',  type:'單手斧', name:'強化斷蝕斧',    en:'Reverse Bardiche',      req:'力量 350',           atk:'攻擊力 +108',             speed:'普通(6)', growth:'攻擊力 0~2，力量 1~2，敏捷 0~1' },
+  { cls:'劍士',  type:'雙手斧', name:'強化碎黿斧',    en:'Reverse Tabarzin',      req:'力量 370',           atk:'攻擊力 +112',             speed:'普通(6)', growth:'攻擊力 0~2，力量 1~2，敏捷 0~1' },
+  { cls:'劍士',  type:'單手棍', name:'強化驚破天',    en:'Reverse Allargando',    req:'力量 290',           atk:'攻擊力 +108',             speed:'普通(6)', growth:'攻擊力 0~2，力量 1~2，敏捷 0~1' },
+  { cls:'劍士',  type:'雙手棍', name:'強化威震天',    en:'Reverse Bellocce',      req:'力量 370',           atk:'攻擊力 +112',             speed:'慢(7)',   growth:'攻擊力 0~2，力量 1~2，敏捷 0~1' },
+  { cls:'劍士',  type:'槍',    name:'強化顯聖槍',    en:'Reverse Alchupiz',      req:'力量 370',           atk:'攻擊力 +112',             speed:'慢(7)',   growth:'攻擊力 0~2，力量 1~2，敏捷 0~1' },
+  { cls:'劍士',  type:'矛',    name:'強化神光戟',    en:'Reverse Diesra',        req:'力量 370',           atk:'攻擊力 +112',             speed:'更慢(9)', growth:'攻擊力 0~2，力量 1~2，敏捷 0~1' },
+  { cls:'法師',  type:'短杖',  name:'強化天使氣息',  en:'Reverse Enreal Tear',   req:'智力 355，幸運 120', atk:'魔攻 +133',               speed:'普通(6)', growth:'魔攻 1~4，智力 1~2，幸運 0~1' },
+  { cls:'法師',  type:'長杖',  name:'強化冰輪權杖',  en:'Reverse Aeas Hand',     req:'智力 363，幸運 123', atk:'魔攻 +135',               speed:'更慢(9)', growth:'魔攻 1~4，智力 1~2，幸運 0~1' },
+  { cls:'弓箭手', type:'弓',   name:'強化驚雷弓',    en:'Reverse Engaw',         req:'力量 125，敏捷 305', atk:'攻擊力 +105，速度 +12',   speed:'普通(6)', growth:'攻擊力 0~2，敏捷 1~2，力量 0~1' },
+  { cls:'弓箭手', type:'弩',   name:'強化冥雷弩',    en:'Reverse Black Beauty',  req:'力量 120，敏捷 330', atk:'攻擊力 +108，速度 +12',   speed:'普通(6)', growth:'攻擊力 0~2，敏捷 1~2，力量 0~1' },
+  { cls:'盜賊',  type:'短劍',  name:'強化屠龍匕',    en:'Reverse Pescas',        req:'力量 75，敏捷 160',  atk:'攻擊力 +105',             speed:'快(4)',   growth:'攻擊力 0~2，幸運 1~2，敏捷 0~2' },
+  { cls:'盜賊',  type:'拳刃',  name:'強化斬首刃',    en:'Reverse Killic',        req:'敏捷 160，幸運 290', atk:'攻擊力 +103',             speed:'快(4)',   growth:'攻擊力 0~2，幸運 1~2，敏捷 0~2' },
+  { cls:'盜賊',  type:'拳套',  name:'強化紫龍拳套',  en:'Reverse Lampion',       req:'敏捷 160，幸運 350', atk:'攻 +54，幸 +8，迴 +8',    speed:'快(4)',   growth:'攻擊力 0~2，幸運 1~2，敏捷 0~2' },
+  { cls:'海盜',  type:'指虎',  name:'強化孔雀翎',    en:'Reverse Equinox',       req:'力量 330，敏捷 120', atk:'攻擊力 +82',              speed:'快(5)',   growth:'攻擊力 0~2，敏捷 1~2，力量 0~1' },
+  { cls:'海盜',  type:'火槍',  name:'強化鳳凰火槍',  en:'Reverse Blindness',     req:'力量 120，敏捷 335', atk:'攻擊力 +82',              speed:'快(5)',   growth:'攻擊力 0~2，敏捷 1~2，力量 0~1' },
+  // ── 裝備（頭/衣/手/鞋）──
+  { cls:'劍士',  type:'帽子',  name:'強化勇士頭盔',  en:'Reverse Fennel',        req:'力量 330',           atk:'力量 +6',                 speed:'—', growth:'力量 0~1，敏捷 0~1，MaxHP 10~20' },
+  { cls:'劍士',  type:'套服',  name:'強化勇士鎧甲',  en:'Reverse Taragon',       req:'力量 370',           atk:'力+8，敏+7，命+3',         speed:'—', growth:'力量 0~1，敏捷 0~1，迴避 1~2' },
+  { cls:'劍士',  type:'手套',  name:'強化勇士手套',  en:'Reverse Bergamot',      req:'力量 390',           atk:'力+6，敏+4，MaxMP+25',     speed:'—', growth:'力量 0~1，敏捷 0~1，命中 1~2' },
+  { cls:'劍士',  type:'鞋子',  name:'強化勇士靴',    en:'Reverse Grabbe',        req:'力量 390',           atk:'力+5，敏+3，命+1',         speed:'—', growth:'力量 0~1，敏捷 0~1，速度 0~1，跳躍 0~1' },
+  { cls:'法師',  type:'帽子',  name:'珊瑚查克拉帽',  en:'Reverse Coral',         req:'智力 368，幸運 123', atk:'智+6，幸+5，MaxMP+25',     speed:'—', growth:'智力 0~1，幸運 0~1，MaxHP 5~10，MaxMP 5~10' },
+  { cls:'法師',  type:'套服',  name:'伊克雷帝奧丁神袍', en:'Reverse Myst Blue',  req:'智力 355，幸運 120', atk:'智+8，幸+4，MaxMP+50',     speed:'—', growth:'智力 0~1，幸運 0~1，迴避 1~2' },
+  { cls:'法師',  type:'手套',  name:'伊克雷帝勇士手套', en:'Reverse Hermosa',    req:'智力 368，幸運 123', atk:'智+5，幸+5，MaxMP+15',     speed:'—', growth:'智力 0~1，幸運 0~1，魔攻 0~1' },
+  { cls:'法師',  type:'鞋子',  name:'伊克雷帝奧丁鞋', en:'Reverse Cabatina',    req:'智力 368，幸運 123', atk:'智+4，幸+4，魔攻+1',       speed:'—', growth:'智力 0~1，幸運 0~1，速度 0~1，跳躍 0~1' },
+  { cls:'弓箭手', type:'帽子', name:'強化快速帽',    en:'Reverse Rapido',        req:'敏捷 370',           atk:'敏+6，力+3，MaxHP+30',     speed:'—', growth:'敏捷 0~1，力量 0~1，MaxHP 20~30' },
+  { cls:'弓箭手', type:'套服', name:'強化長青獵裝',  en:'Reverse Evernew',       req:'敏捷 370',           atk:'敏+8，力+6，迴+3',         speed:'—', growth:'敏捷 0~1，力量 0~1，迴避 1~3' },
+  { cls:'弓箭手', type:'手套', name:'強化快速手套',  en:'Reverse Presto',        req:'敏捷 340',           atk:'敏+6，力+5，MaxMP+30',     speed:'—', growth:'敏捷 0~1，力量 0~1，MaxHP 5~10' },
+  { cls:'弓箭手', type:'鞋子', name:'強化長青靴',    en:'Reverse Rontano',       req:'敏捷 370',           atk:'敏+5，力+3，迴+1',         speed:'—', growth:'敏捷 0~1，力量 0~1，速度 0~1，跳躍 0~1' },
+  { cls:'盜賊',  type:'帽子',  name:'強化迷蹤帽',    en:'Reverse Chive',         req:'敏捷 160，幸運 300', atk:'幸+5，敏+4，MaxMP+30',     speed:'—', growth:'幸運 0~1，敏捷 0~1，力量 0~1，MaxHP 20~30' },
+  { cls:'盜賊',  type:'套服',  name:'強化迷蹤服',    en:'Reverse Prinsid',       req:'敏捷 160，幸運 300', atk:'幸+7，敏+5，迴+4',         speed:'—', growth:'幸運 0~1，敏捷 0~1，力量 0~1，迴避 1~3' },
+  { cls:'盜賊',  type:'手套',  name:'強化迷蹤手套',  en:'Reverse Lubav',         req:'敏捷 160，幸運 300', atk:'幸+6，敏+6，MaxMP+30',     speed:'—', growth:'幸運 0~1，敏捷 0~1，力量 0~1，MaxHP 5~10' },
+  { cls:'盜賊',  type:'鞋子',  name:'強化迷蹤靴',    en:'Reverse Moonsteed',     req:'敏捷 160，幸運 300', atk:'幸+4，敏+4，迴+1',         speed:'—', growth:'幸運 0~1，敏捷 0~1，力量 0~1，速度 0~1，跳躍 0~1' },
+  { cls:'海盜',  type:'帽子',  name:'強化海王星帽',  en:'Reverse Conrad Henkel', req:'力量 120，敏捷 120', atk:'力+5，敏+5',               speed:'—', growth:'力量 0~1，敏捷 0~1，MaxHP 10~20' },
+  { cls:'海盜',  type:'套服',  name:'強化海王星服',  en:'Reverse Burgunt',       req:'力量 120，敏捷 120', atk:'力+7，敏+7，MaxHP+30',     speed:'—', growth:'力量 0~1，敏捷 0~1，迴避 1~3' },
+  { cls:'海盜',  type:'手套',  name:'強化海王星手套', en:'Reverse Charlston',    req:'力量 120，敏捷 120', atk:'力+5，敏+5，MaxHP+20',     speed:'—', growth:'力量 0~1，敏捷 0~1，MaxHP 5~10' },
+  { cls:'海盜',  type:'鞋子',  name:'強化海王星靴',  en:'Reverse Faraon',        req:'力量 120，敏捷 120', atk:'力+4，敏+4，迴+1',         speed:'—', growth:'力量 0~1，敏捷 0~1，速度 0~1，跳躍 0~1' },
+  // ── 永恆盾牌 ──
+  { cls:'劍士',  type:'盾牌',  name:'永恆勇士盾牌',  en:'Timeless Kite Shield',  req:'LV120，力量 370',    atk:'力+7，敏+5，迴+5，物防+100，魔防+35', speed:'—', growth:'力/敏 0~1，物防 5~10' },
+  { cls:'法師',  type:'盾牌',  name:'永恆奧丁盾牌',  en:'Timeless Prelude',      req:'LV120，智力 368，幸運 120', atk:'智+5，物防+60，魔防+110', speed:'—', growth:'智/幸 0~1，物防 5~10' },
+  { cls:'盜賊',  type:'盾牌',  name:'永恆迷蹤盾牌',  en:'Timeless List',         req:'LV120，敏捷 160，幸運 300', atk:'幸+5，物防+84',     speed:'—', growth:'力/敏/幸 0~1，物防 5~10' },
 ];
 
 const BOSS_EQUIP = [
@@ -1417,9 +1433,9 @@ function renderWeapons(cls = '全部') {
       <td><span class="tag-class tag-${w.cls}">${w.cls}</span></td>
       <td style="color:var(--text-dim)">${w.type}</td>
       <td style="font-family:'Noto Serif TC',serif; font-weight:600;">${w.name}</td>
-      <td style="color:var(--text-dim); font-size:0.75rem;">${w.en}</td>
+      <td style="color:var(--text-dim); font-size:0.74rem;">${w.en}</td>
       <td style="font-size:0.77rem; color:var(--text-dim);">${w.req}</td>
-      <td class="atk-badge">${w.atk}</td>
+      <td class="atk-badge" style="font-size:0.78rem;">${w.atk}</td>
       <td><span class="speed-badge">${w.speed}</span></td>
       <td class="growth-text">${w.growth}</td>
     </tr>
