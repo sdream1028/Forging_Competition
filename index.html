@@ -1583,18 +1583,8 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebas
 import {
   getFirestore,
   collection, addDoc, onSnapshot,
-  doc, setDoc, getDoc, deleteDoc, query, orderBy, where, getDocs
+  doc, deleteDoc, query, orderBy, where, getDocs
 } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-import {
-  getAuth,
-  createUserWithEmailAndPassword,
-  signInWithEmailAndPassword,
-  signOut,
-  onAuthStateChanged,
-  setPersistence,
-  browserLocalPersistence
-} from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-
 // ─── FIREBASE CONFIG ───
 // 請把下面換成你自己的 Firebase 專案設定
 const firebaseConfig = {
@@ -1607,48 +1597,33 @@ const firebaseConfig = {
   measurementId: "G-0ZDK7KL79V"
 };
 
-const COLL       = 'forgeCheckin';  // 成績紀錄
-const USERS_COLL = 'forgeUsers';    // 使用者資料（docId = uid）
-const FAKE_DOMAIN = 'artale.local'; // 合成 email 網域（不會真的寄信）
+const COLL       = 'forgeCheckin';
+const USERS_COLL = 'forgeUsers';
 
 // ─── INIT ───
 const fbApp = initializeApp(firebaseConfig, 'forge-checkin');
 const db    = getFirestore(fbApp);
-const auth  = getAuth(fbApp);
-await setPersistence(auth, browserLocalPersistence);
 
-// ─── 帳號 → 合成 email ───
-// Firebase Auth 需要 email 格式，中文角色名不合法，
-// 所以把角色名 hash 成十六進位當作 email 的帳號部分。
+// ─── AUTH（角色名稱 + 密碼，SHA-256 hash 存 Firestore）───
 async function sha256(str) {
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
   return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
 }
-async function emailFor(username) {
-  const h = await sha256(username.trim().toLowerCase());
-  return `u${h.slice(0, 32)}@${FAKE_DOMAIN}`;
+
+let currentUsername = null;
+
+function getSession() {
+  try { return JSON.parse(localStorage.getItem('forge_session') || 'null'); } catch { return null; }
 }
+function setSession(u) { localStorage.setItem('forge_session', JSON.stringify(u)); }
+function clearSession() { localStorage.removeItem('forge_session'); }
 
-let currentUser     = null;  // Firebase User 物件
-let currentUsername = null;  // 顯示用的角色名稱
-let currentUid      = null;  // request.auth.uid — Firestore Rules 用來驗證所有權
-
-// ─── AUTH STATE 監聽（自動還原登入狀態）───
-onAuthStateChanged(auth, async user => {
-  if (user) {
-    currentUser = user;
-    currentUid  = user.uid;
-    // 從 forgeUsers/{uid} 取回角色名稱
-    try {
-      const snap = await getDoc(doc(db, USERS_COLL, user.uid));
-      currentUsername = snap.exists() ? snap.data().username : '(未命名)';
-    } catch { currentUsername = '(未命名)'; }
-    showLoggedIn(currentUsername);
-  } else {
-    currentUser = null; currentUid = null; currentUsername = null;
-    showLoggedOut();
-  }
-});
+// 還原登入狀態
+const saved = getSession();
+if (saved?.username) {
+  currentUsername = saved.username;
+  showLoggedIn(currentUsername);
+}
 
 // ─── AUTH UI ───
 window.switchAuthTab = function(tab) {
@@ -1666,19 +1641,17 @@ window.doLogin = async function() {
   if (!username || !pass) { showMsg(msgEl, '請填入帳號與密碼', 'err'); return; }
   btn.disabled = true; btn.textContent = '登入中…';
   try {
-    const email = await emailFor(username);
-    await signInWithEmailAndPassword(auth, email, pass);
+    const hash = await sha256(pass);
+    const snap = await getDocs(query(collection(db, USERS_COLL), where('username','==',username)));
+    if (snap.empty) { showMsg(msgEl, '❌ 帳號不存在', 'err'); return; }
+    const user = snap.docs[0].data();
+    if (user.passwordHash !== hash) { showMsg(msgEl, '❌ 密碼錯誤', 'err'); return; }
+    currentUsername = username;
+    setSession({ username });
+    showLoggedIn(username);
     showMsg(msgEl, '', '');
-    document.getElementById('login-pass').value = '';
-  } catch(e) {
-    const code = e.code || '';
-    let msg = '❌ 登入失敗';
-    if (code.includes('invalid-credential') || code.includes('wrong-password') || code.includes('user-not-found'))
-      msg = '❌ 帳號或密碼錯誤';
-    else if (code.includes('too-many-requests')) msg = '❌ 嘗試次數過多，請稍後再試';
-    else if (code.includes('network')) msg = '❌ 網路連線失敗';
-    showMsg(msgEl, msg, 'err');
-  } finally { btn.disabled = false; btn.textContent = '登入'; }
+  } catch(e) { showMsg(msgEl, '❌ ' + e.message, 'err'); }
+  finally { btn.disabled = false; btn.textContent = '登入'; }
 };
 
 window.doRegister = async function() {
@@ -1693,30 +1666,24 @@ window.doRegister = async function() {
   if (pass !== pass2)  { showMsg(msgEl, '兩次密碼不一致', 'err'); return; }
   btn.disabled = true; btn.textContent = '建立中…';
   try {
-    const email = await emailFor(username);
-    const cred  = await createUserWithEmailAndPassword(auth, email, pass);
-    // 建立 profile 文件，docId = uid（Rules 會驗證 uid 相符才能寫）
-    await setDoc(doc(db, USERS_COLL, cred.user.uid), {
-      uid: cred.user.uid,
-      username,
-      createdAt: Date.now()
+    const existing = await getDocs(query(collection(db, USERS_COLL), where('username','==',username)));
+    if (!existing.empty) { showMsg(msgEl, '❌ 此名稱已被使用', 'err'); return; }
+    const hash = await sha256(pass);
+    await addDoc(collection(db, USERS_COLL), {
+      username, passwordHash: hash, createdAt: Date.now()
     });
+    currentUsername = username;
+    setSession({ username });
+    showLoggedIn(username);
     showMsg(msgEl, '', '');
-    document.getElementById('reg-pass').value  = '';
-    document.getElementById('reg-pass2').value = '';
-  } catch(e) {
-    const code = e.code || '';
-    let msg = '❌ 註冊失敗';
-    if (code.includes('email-already-in-use')) msg = '❌ 此角色名稱已被註冊';
-    else if (code.includes('weak-password'))   msg = '❌ 密碼強度不足（至少 6 字元）';
-    else if (code.includes('network'))         msg = '❌ 網路連線失敗';
-    else msg = '❌ ' + (e.message || '註冊失敗');
-    showMsg(msgEl, msg, 'err');
-  } finally { btn.disabled = false; btn.textContent = '建立帳號'; }
+  } catch(e) { showMsg(msgEl, '❌ ' + e.message, 'err'); }
+  finally { btn.disabled = false; btn.textContent = '建立帳號'; }
 };
 
-window.doLogout = async function() {
-  try { await signOut(auth); } catch(e) { alert('登出失敗：' + e.message); }
+window.doLogout = function() {
+  currentUsername = null;
+  clearSession();
+  showLoggedOut();
 };
 
 function showLoggedIn(username) {
@@ -1846,7 +1813,7 @@ window.clearImg = function(ev, slot) {
 
 // ─── SUBMIT ───
 window.submitCheckin = async function() {
-  if (!currentUid) { alert('請先登入！'); return; }
+  if (!currentUsername) { alert('請先登入！'); return; }
   const wtype = document.getElementById('ci-wtype').value;
   const wname = document.getElementById('ci-wname').value.trim();
   const atk   = parseInt(document.getElementById('ci-atk').value)  || 0;
@@ -1867,7 +1834,7 @@ window.submitCheckin = async function() {
 
   try {
     // Check existing submission count for this user (by uid)
-    const mySnap = await getDocs(query(collection(db, COLL), where('uid','==',currentUid)));
+    const mySnap = await getDocs(query(collection(db, COLL), where('username','==',currentUsername)));
     if (mySnap.size >= 2) {
       showSubmitMsg('❌ 最多提交 2 把武器，請先刪除舊紀錄', 'err');
       return;
@@ -1885,7 +1852,6 @@ window.submitCheckin = async function() {
     const image2 = await readAndCompress(2);
 
     await addDoc(collection(db, COLL), {
-      uid: currentUid,            // ← Firestore Rules 用這個驗證所有權
       username: currentUsername,
       weaponType: wtype,
       weaponName: wname || (wtype === 'physical' ? '物理武器' : '魔法武器'),
@@ -1918,13 +1884,13 @@ function showSubmitMsg(txt, cls) {
   el.textContent = txt; el.className = 'submit-msg ' + (cls || '');
 }
 
-// ─── DELETE MY SUBMISSION（僅限本人，Firestore Rules 亦會驗證）───
+// ─── DELETE MY SUBMISSION（僅限本人）───
 window.deleteSubmission = async function(docId) {
-  if (!currentUid) { alert('請先登入！'); return; }
+  if (!currentUsername) { alert('請先登入！'); return; }
 
   const rec = allRecordsMap[docId];
   if (!rec) { alert('找不到該筆紀錄'); return; }
-  if (rec.uid !== currentUid) {
+  if (rec.username !== currentUsername) {
     alert('❌ 你只能刪除自己的紀錄');
     return;
   }
@@ -1932,20 +1898,14 @@ window.deleteSubmission = async function(docId) {
   if (!confirm(`確定要刪除「${rec.weaponName}」這筆紀錄嗎？`)) return;
   try {
     await deleteDoc(doc(db, COLL, docId));
-  } catch(e) {
-    if ((e.code || '').includes('permission-denied'))
-      alert('❌ 權限不足：你只能刪除自己的紀錄');
-    else alert('刪除失敗：' + e.message);
-  }
+  } catch(e) { alert('刪除失敗：' + e.message); }
 };
 
 // ─── RENDER MY SUBMISSIONS ───
-let mySubsUnsub = null;
 function renderMySubmissions() {
-  if (!currentUid) return;
-  if (mySubsUnsub) mySubsUnsub();   // 避免重複訂閱
-  const q = query(collection(db, COLL), where('uid','==',currentUid));
-  mySubsUnsub = onSnapshot(q, snap => {
+  if (!currentUsername) return;
+  const q = query(collection(db, COLL), where('username','==',currentUsername));
+  onSnapshot(q, snap => {
     const records = [];
     snap.forEach(d => records.push({ id: d.id, ...d.data() }));
     records.sort((a,b) => b.submittedAt - a.submittedAt);
