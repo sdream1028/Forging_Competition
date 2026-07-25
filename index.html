@@ -671,20 +671,36 @@
   .sf-group select option { background: var(--bg3); }
 
   /* upload area */
+  .upload-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+  @media (max-width: 560px) { .upload-row { grid-template-columns: 1fr; } }
   .upload-zone {
+    position: relative;
     border: 2px dashed var(--border);
     border-radius: 8px;
     padding: 1.2rem;
     text-align: center;
     cursor: pointer;
     transition: border-color 0.18s, background 0.18s;
-    margin-bottom: 1rem;
   }
   .upload-zone:hover, .upload-zone.drag { border-color: var(--gold-dim); background: rgba(200,168,75,0.05); }
+  .upload-zone.has-img { border-style: solid; border-color: var(--jade-dim); }
   .upload-zone input { display: none; }
   .upload-zone-text { font-size: 0.8rem; color: var(--text-dim); }
   .upload-zone-text strong { color: var(--gold); }
-  #preview-img { max-width: 100%; max-height: 160px; border-radius: 6px; margin-top: 0.7rem; display: none; }
+  .upload-zone img { max-width: 100%; max-height: 140px; border-radius: 6px; margin-top: 0.7rem; display: none; }
+  .clear-img {
+    display: none;
+    position: absolute; top: 0.4rem; right: 0.4rem;
+    background: rgba(224,92,110,0.15); border: 1px solid var(--ruby-dim);
+    color: var(--ruby); font-size: 0.65rem; padding: 0.1rem 0.45rem;
+    border-radius: 4px; cursor: pointer; font-family: 'Noto Sans TC', sans-serif;
+  }
+  .upload-zone.has-img .clear-img { display: block; }
 
   .pts-preview {
     background: var(--bg3);
@@ -778,7 +794,20 @@
     align-items: center; justify-content: center;
   }
   .lightbox.open { display: flex; }
-  .lightbox img { max-width: 90vw; max-height: 85vh; border-radius: 6px; }
+  .lightbox-inner { display: flex; flex-direction: column; align-items: center; gap: 0.8rem; }
+  .lightbox img { max-width: 90vw; max-height: 78vh; border-radius: 6px; }
+  .lightbox-caption {
+    color: var(--text); font-size: 0.85rem; text-align: center;
+    background: rgba(0,0,0,0.5); padding: 0.4rem 1rem; border-radius: 5px;
+  }
+  .lightbox-nav { display: none; gap: 1rem; }
+  .lightbox-nav button {
+    background: rgba(200,168,75,0.15); border: 1px solid var(--gold-dim);
+    color: var(--gold); padding: 0.4rem 1.1rem; border-radius: 5px;
+    font-size: 0.82rem; cursor: pointer; font-family: 'Noto Sans TC', sans-serif;
+    transition: background 0.15s;
+  }
+  .lightbox-nav button:hover { background: rgba(200,168,75,0.3); }
   .lightbox-close {
     position: absolute; top: 1.2rem; right: 1.5rem;
     color: #fff; font-size: 2rem; cursor: pointer; line-height: 1;
@@ -843,9 +872,9 @@
 <nav>
   <div class="nav-brand">⚔ Artale miHoYa 工坊</div>
   <div class="nav-links">
+    <a href="#" onclick="switchTab('checkin')">打卡排行</a>
     <a href="#" onclick="switchTab('temple')">時間神殿</a>
     <a href="#" onclick="switchTab('forge')">鍛刀大賽</a>
-    <a href="#" onclick="switchTab('checkin')">打卡排行</a>
   </div>
   <div id="auth-status-nav" style="font-size:0.72rem; color:var(--text-dim); white-space:nowrap;"></div>
 </nav>
@@ -855,14 +884,172 @@
   <h1>時間神殿 & 鍛刀大賽</h1>
   <p class="hero-sub">裝備合成材料查詢、全職業強化武器總覽，以及 miHoYa 鍛刀大賽計分工具</p>
   <div class="hero-tabs">
-    <button class="hero-tab active" id="tab-temple" onclick="switchTab('temple')">⏳ 時間神殿</button>
+    <button class="hero-tab active" id="tab-checkin" onclick="switchTab('checkin')">🗡️ 打卡排行</button>
+    <button class="hero-tab" id="tab-temple" onclick="switchTab('temple')">⏳ 時間神殿</button>
     <button class="hero-tab" id="tab-forge" onclick="switchTab('forge')">🔨 鍛刀大賽</button>
-    <button class="hero-tab" id="tab-checkin" onclick="switchTab('checkin')">🗡️ 打卡排行</button>
   </div>
 </div>
 
+<!-- ═══════════════════════════════ CHECKIN SECTION ═══════════════════════════════ -->
+<section class="section visible container fade-up" id="sec-checkin">
+
+  <div class="section-header">
+    <h2>鍛刀打卡排行</h2>
+    <span>上傳截圖 · 填入屬性 · 自動計分</span>
+  </div>
+
+  <div class="discord-note">
+    <strong>🤖 Discord Bot 整合：</strong>使用 <code style="background:rgba(255,255,255,0.08); padding:0.1rem 0.3rem; border-radius:3px;">!打卡</code> 指令附帶截圖即可快速上傳。網頁版支援手動填入屬性與上傳圖片。
+  </div>
+
+  <!-- Auth Panel -->
+  <div id="auth-panel" class="auth-panel">
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="atab-login" onclick="switchAuthTab('login')">登入</button>
+      <button class="auth-tab" id="atab-register" onclick="switchAuthTab('register')">註冊帳號</button>
+    </div>
+    <div class="auth-body">
+      <!-- LOGIN -->
+      <div id="auth-login">
+        <div class="auth-field">
+          <label>遊戲角色名稱 / 帳號</label>
+          <input type="text" id="login-user" placeholder="例如：鮭魚">
+        </div>
+        <div class="auth-field">
+          <label>密碼</label>
+          <input type="password" id="login-pass" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()">
+        </div>
+        <button class="auth-btn" onclick="doLogin()" id="login-btn">登入</button>
+        <div class="auth-msg" id="login-msg"></div>
+      </div>
+      <!-- REGISTER -->
+      <div id="auth-register" style="display:none;">
+        <div class="auth-field">
+          <label>遊戲角色名稱（公開顯示）</label>
+          <input type="text" id="reg-user" placeholder="例如：鮭魚">
+        </div>
+        <div class="auth-field">
+          <label>密碼（至少 6 字元）</label>
+          <input type="password" id="reg-pass" placeholder="••••••••">
+        </div>
+        <div class="auth-field">
+          <label>確認密碼</label>
+          <input type="password" id="reg-pass2" placeholder="••••••••" onkeydown="if(event.key==='Enter')doRegister()">
+        </div>
+        <button class="auth-btn" onclick="doRegister()" id="reg-btn">建立帳號</button>
+        <div class="auth-msg" id="reg-msg"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Logged-in bar -->
+  <div class="logged-bar" id="logged-bar">
+    <span>👤 已登入：<span class="lb-name" id="lb-username"></span></span>
+    <button class="lb-logout" onclick="doLogout()">登出</button>
+  </div>
+
+  <!-- Submit Form (只有登入才顯示) -->
+  <div class="submit-panel" id="submit-panel" style="display:none;">
+    <h3>⚔️ 提交鍛刀成績</h3>
+
+    <div class="submit-grid">
+      <div class="sf-group">
+        <label>武器類型</label>
+        <select id="ci-wtype" onchange="ciCalc()">
+          <option value="physical">物理武器</option>
+          <option value="magic">魔法武器</option>
+        </select>
+      </div>
+      <div class="sf-group">
+        <label>武器名稱（選填）</label>
+        <input type="text" id="ci-wname" placeholder="例如：強化玄冥劍">
+      </div>
+      <div class="sf-group" id="ci-atk-group">
+        <label>攻擊力加成（0–6）</label>
+        <input type="number" id="ci-atk" min="0" max="6" value="0" oninput="ciCalc()">
+      </div>
+      <div class="sf-group" id="ci-matk-group" style="display:none;">
+        <label>魔攻加成（3–12）</label>
+        <input type="number" id="ci-matk" min="3" max="12" value="3" oninput="ciCalc()">
+      </div>
+      <div class="sf-group">
+        <label>主屬加成（3–6）</label>
+        <input type="number" id="ci-main" min="3" max="6" value="3" oninput="ciCalc()">
+      </div>
+      <div class="sf-group">
+        <label>副屬加成（0–3）</label>
+        <input type="number" id="ci-sub" min="0" max="3" value="0" oninput="ciCalc()">
+      </div>
+    </div>
+
+    <!-- Live score preview -->
+    <div class="pts-preview" id="ci-preview">
+      <div class="pp-item"><div class="ppl">主要加成分</div><div class="ppv" id="ci-base-pts">0</div></div>
+      <div class="pp-item"><div class="ppl">主屬分</div><div class="ppv" id="ci-main-pts">0</div></div>
+      <div class="pp-item"><div class="ppl">副屬分</div><div class="ppv" id="ci-sub-pts">0</div></div>
+      <div class="pp-item total"><div class="ppl">總 Points</div><div class="ppv" id="ci-total-pts">0</div></div>
+      <div><div class="pp-s" id="ci-s-label">—</div><div style="font-size:0.68rem; color:var(--text-dim); margin-top:0.2rem;" id="ci-s-thresh"></div></div>
+    </div>
+
+    <!-- Image upload — 兩張截圖 -->
+    <div class="upload-row">
+      <label class="upload-zone" id="upload-zone-1" for="ci-img1">
+        <div class="upload-zone-text">
+          🖼️ <strong>截圖 ①</strong><br>
+          <span style="font-size:0.72rem;">點完卷軸後</span>
+        </div>
+        <img id="preview-img1" src="" alt="preview 1">
+        <input type="file" id="ci-img1" accept="image/*" onchange="previewImg(this,1)">
+        <button type="button" class="clear-img" id="clear-img1" onclick="clearImg(event,1)">✕ 移除</button>
+      </label>
+      <label class="upload-zone" id="upload-zone-2" for="ci-img2">
+        <div class="upload-zone-text">
+          🖼️ <strong>截圖 ②</strong><br>
+          <span style="font-size:0.72rem;">升級完畢後</span>
+        </div>
+        <img id="preview-img2" src="" alt="preview 2">
+        <input type="file" id="ci-img2" accept="image/*" onchange="previewImg(this,2)">
+        <button type="button" class="clear-img" id="clear-img2" onclick="clearImg(event,2)">✕ 移除</button>
+      </label>
+    </div>
+
+    <button class="submit-btn" id="submit-btn" onclick="submitCheckin()">🚀 提交成績</button>
+    <div class="submit-msg" id="submit-msg"></div>
+  </div>
+
+  <!-- My submissions -->
+  <div id="my-subs-wrap" style="display:none; margin-bottom:2.5rem;">
+    <div class="section-header" style="margin-bottom:1rem;">
+      <h2 style="font-size:1.1rem;">我的紀錄</h2>
+      <span>最多保留 2 把</span>
+    </div>
+    <div class="my-sub-list" id="my-sub-list"></div>
+  </div>
+
+  <!-- Leaderboard -->
+  <div class="section-header">
+    <h2>排行榜</h2>
+    <span id="lb-count">載入中…</span>
+  </div>
+
+  <div class="lb-header">
+    <div>#</div>
+    <div>玩家</div>
+    <div class="lb-col-hide">武器</div>
+    <div class="lb-col-hide">攻/魔攻</div>
+    <div class="lb-col-hide">主屬</div>
+    <div class="lb-col-hide">副屬</div>
+    <div>總分</div>
+    <div>S 級</div>
+    <div>截圖</div>
+  </div>
+  <div id="lb-body">
+    <div class="lb-empty">⏳ 資料載入中…</div>
+  </div>
+</section>
+
 <!-- ═══════════════════════════════ TEMPLE SECTION ═══════════════════════════════ -->
-<section class="section visible container fade-up" id="sec-temple">
+<section class="section container fade-up" id="sec-temple">
 
   <!-- Materials -->
   <div class="section-header">
@@ -1142,156 +1329,17 @@
 
 </section>
 
-<!-- ═══════════════════════════════ CHECKIN SECTION ═══════════════════════════════ -->
-<section class="section container fade-up" id="sec-checkin">
-
-  <div class="section-header">
-    <h2>鍛刀打卡排行</h2>
-    <span>上傳截圖 · 填入屬性 · 自動計分</span>
-  </div>
-
-  <div class="discord-note">
-    <strong>🤖 Discord Bot 整合：</strong>使用 <code style="background:rgba(255,255,255,0.08); padding:0.1rem 0.3rem; border-radius:3px;">!打卡</code> 指令附帶截圖即可快速上傳。網頁版支援手動填入屬性與上傳圖片。
-  </div>
-
-  <!-- Auth Panel -->
-  <div id="auth-panel" class="auth-panel">
-    <div class="auth-tabs">
-      <button class="auth-tab active" id="atab-login" onclick="switchAuthTab('login')">登入</button>
-      <button class="auth-tab" id="atab-register" onclick="switchAuthTab('register')">註冊帳號</button>
-    </div>
-    <div class="auth-body">
-      <!-- LOGIN -->
-      <div id="auth-login">
-        <div class="auth-field">
-          <label>遊戲角色名稱 / 帳號</label>
-          <input type="text" id="login-user" placeholder="例如：鮭魚">
-        </div>
-        <div class="auth-field">
-          <label>密碼</label>
-          <input type="password" id="login-pass" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()">
-        </div>
-        <button class="auth-btn" onclick="doLogin()" id="login-btn">登入</button>
-        <div class="auth-msg" id="login-msg"></div>
-      </div>
-      <!-- REGISTER -->
-      <div id="auth-register" style="display:none;">
-        <div class="auth-field">
-          <label>遊戲角色名稱（公開顯示）</label>
-          <input type="text" id="reg-user" placeholder="例如：鮭魚">
-        </div>
-        <div class="auth-field">
-          <label>密碼（至少 6 字元）</label>
-          <input type="password" id="reg-pass" placeholder="••••••••">
-        </div>
-        <div class="auth-field">
-          <label>確認密碼</label>
-          <input type="password" id="reg-pass2" placeholder="••••••••" onkeydown="if(event.key==='Enter')doRegister()">
-        </div>
-        <button class="auth-btn" onclick="doRegister()" id="reg-btn">建立帳號</button>
-        <div class="auth-msg" id="reg-msg"></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Logged-in bar -->
-  <div class="logged-bar" id="logged-bar">
-    <span>👤 已登入：<span class="lb-name" id="lb-username"></span></span>
-    <button class="lb-logout" onclick="doLogout()">登出</button>
-  </div>
-
-  <!-- Submit Form (只有登入才顯示) -->
-  <div class="submit-panel" id="submit-panel" style="display:none;">
-    <h3>⚔️ 提交鍛刀成績</h3>
-
-    <div class="submit-grid">
-      <div class="sf-group">
-        <label>武器類型</label>
-        <select id="ci-wtype" onchange="ciCalc()">
-          <option value="physical">物理武器</option>
-          <option value="magic">魔法武器</option>
-        </select>
-      </div>
-      <div class="sf-group">
-        <label>武器名稱（選填）</label>
-        <input type="text" id="ci-wname" placeholder="例如：強化玄冥劍">
-      </div>
-      <div class="sf-group" id="ci-atk-group">
-        <label>攻擊力加成（0–6）</label>
-        <input type="number" id="ci-atk" min="0" max="6" value="0" oninput="ciCalc()">
-      </div>
-      <div class="sf-group" id="ci-matk-group" style="display:none;">
-        <label>魔攻加成（3–12）</label>
-        <input type="number" id="ci-matk" min="3" max="12" value="3" oninput="ciCalc()">
-      </div>
-      <div class="sf-group">
-        <label>主屬加成（3–6）</label>
-        <input type="number" id="ci-main" min="3" max="6" value="3" oninput="ciCalc()">
-      </div>
-      <div class="sf-group">
-        <label>副屬加成（0–3）</label>
-        <input type="number" id="ci-sub" min="0" max="3" value="0" oninput="ciCalc()">
-      </div>
-    </div>
-
-    <!-- Live score preview -->
-    <div class="pts-preview" id="ci-preview">
-      <div class="pp-item"><div class="ppl">主要加成分</div><div class="ppv" id="ci-base-pts">0</div></div>
-      <div class="pp-item"><div class="ppl">主屬分</div><div class="ppv" id="ci-main-pts">0</div></div>
-      <div class="pp-item"><div class="ppl">副屬分</div><div class="ppv" id="ci-sub-pts">0</div></div>
-      <div class="pp-item total"><div class="ppl">總 Points</div><div class="ppv" id="ci-total-pts">0</div></div>
-      <div><div class="pp-s" id="ci-s-label">—</div><div style="font-size:0.68rem; color:var(--text-dim); margin-top:0.2rem;" id="ci-s-thresh"></div></div>
-    </div>
-
-    <!-- Image upload -->
-    <label class="upload-zone" id="upload-zone" for="ci-img">
-      <div class="upload-zone-text">
-        🖼️ 拖曳或點擊上傳截圖<br>
-        <strong>支援 JPG / PNG / WEBP</strong>（建議上傳點完卷軸後 & 升級完畢後各一張）
-      </div>
-      <img id="preview-img" src="" alt="preview">
-      <input type="file" id="ci-img" accept="image/*" onchange="previewImg(this)">
-    </label>
-
-    <button class="submit-btn" id="submit-btn" onclick="submitCheckin()">🚀 提交成績</button>
-    <div class="submit-msg" id="submit-msg"></div>
-  </div>
-
-  <!-- My submissions -->
-  <div id="my-subs-wrap" style="display:none; margin-bottom:2.5rem;">
-    <div class="section-header" style="margin-bottom:1rem;">
-      <h2 style="font-size:1.1rem;">我的紀錄</h2>
-      <span>最多保留 2 把</span>
-    </div>
-    <div class="my-sub-list" id="my-sub-list"></div>
-  </div>
-
-  <!-- Leaderboard -->
-  <div class="section-header">
-    <h2>排行榜</h2>
-    <span id="lb-count">載入中…</span>
-  </div>
-
-  <div class="lb-header">
-    <div>#</div>
-    <div>玩家</div>
-    <div class="lb-col-hide">武器</div>
-    <div class="lb-col-hide">攻/魔攻</div>
-    <div class="lb-col-hide">主屬</div>
-    <div class="lb-col-hide">副屬</div>
-    <div>總分</div>
-    <div>S 級</div>
-    <div>截圖</div>
-  </div>
-  <div id="lb-body">
-    <div class="lb-empty">⏳ 資料載入中…</div>
-  </div>
-</section>
-
 <!-- Lightbox -->
 <div class="lightbox" id="lightbox" onclick="closeLightbox()">
   <button class="lightbox-close" onclick="closeLightbox()">×</button>
-  <img id="lightbox-img" src="" alt="">
+  <div class="lightbox-inner" onclick="event.stopPropagation()">
+    <img id="lightbox-img" src="" alt="">
+    <div class="lightbox-caption" id="lightbox-caption"></div>
+    <div class="lightbox-nav" id="lightbox-nav">
+      <button onclick="galleryNav(event,-1)">‹ 上一張</button>
+      <button onclick="galleryNav(event,1)">下一張 ›</button>
+    </div>
+  </div>
 </div>
 
 <footer>
@@ -1311,6 +1359,8 @@ function switchTab(tab) {
 // ─── DATA ───
 const MATERIALS = {
   reverse: [
+    { label:'必備', name:'殘暴炎魔的象徵', qty:'1', note:'殘暴炎魔掉落，可交易' },
+    { label:'必備', name:'拉圖斯模型', qty:'1', note:'困難拉圖斯掉落，可交易' },
     { label:'必備', name:'海怒斯模型', qty:'1', note:'海怒斯掉落，可交易' },
     { label:'必備', name:'時間碎片（武器）', qty:'60', note:'時間神殿怪物掉落' },
     { label:'必備', name:'時間碎片（頭盔）', qty:'50', note:'時間神殿怪物掉落' },
@@ -1706,32 +1756,53 @@ window.ciCalc = function() {
 };
 ciCalc();
 
-// ─── IMAGE PREVIEW ───
-window.previewImg = function(input) {
+// ─── IMAGE PREVIEW (兩張截圖) ───
+window.previewImg = function(input, slot) {
   const file = input.files[0];
   if (!file) return;
   const reader = new FileReader();
   reader.onload = e => {
-    const img = document.getElementById('preview-img');
-    img.src = e.target.result; img.style.display = 'block';
+    const img  = document.getElementById('preview-img' + slot);
+    const zone = document.getElementById('upload-zone-' + slot);
+    img.src = e.target.result;
+    img.style.display = 'block';
+    zone.classList.add('has-img');
   };
   reader.readAsDataURL(file);
 };
 
-// Drag-and-drop on upload zone
-const uploadZone = document.getElementById('upload-zone');
-uploadZone.addEventListener('dragover', e => { e.preventDefault(); uploadZone.classList.add('drag'); });
-uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('drag'));
-uploadZone.addEventListener('drop', e => {
-  e.preventDefault(); uploadZone.classList.remove('drag');
-  const file = e.dataTransfer.files[0];
-  if (file && file.type.startsWith('image/')) {
-    const dt = new DataTransfer(); dt.items.add(file);
-    document.getElementById('ci-img').files = dt.files;
-    const reader = new FileReader();
-    reader.onload = ev => { const img = document.getElementById('preview-img'); img.src = ev.target.result; img.style.display = 'block'; };
-    reader.readAsDataURL(file);
-  }
+window.clearImg = function(ev, slot) {
+  ev.preventDefault();
+  ev.stopPropagation();
+  document.getElementById('ci-img' + slot).value = '';
+  const img = document.getElementById('preview-img' + slot);
+  img.src = ''; img.style.display = 'none';
+  document.getElementById('upload-zone-' + slot).classList.remove('has-img');
+};
+
+// Drag-and-drop on both upload zones
+[1, 2].forEach(slot => {
+  const zone = document.getElementById('upload-zone-' + slot);
+  zone.addEventListener('dragover',  e => { e.preventDefault(); zone.classList.add('drag'); });
+  zone.addEventListener('dragleave', () => zone.classList.remove('drag'));
+  zone.addEventListener('drop', e => {
+    e.preventDefault();
+    zone.classList.remove('drag');
+    const file = e.dataTransfer.files[0];
+    if (file && file.type.startsWith('image/')) {
+      const dt = new DataTransfer();
+      dt.items.add(file);
+      document.getElementById('ci-img' + slot).files = dt.files;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = document.getElementById('preview-img' + slot);
+        img.src = ev.target.result;
+        img.style.display = 'block';
+        zone.classList.add('has-img');
+      };
+      reader.readAsDataURL(file);
+    }
+  });
 });
 
 // ─── SUBMIT ───
@@ -1763,23 +1834,25 @@ window.submitCheckin = async function() {
       return;
     }
 
-    // Compress image
-    let imageData = null;
-    const fileInput = document.getElementById('ci-img');
-    if (fileInput.files && fileInput.files[0]) {
+    // Compress both images
+    async function readAndCompress(slot) {
+      const fi = document.getElementById('ci-img' + slot);
+      if (!fi.files || !fi.files[0]) return null;
       const reader = new FileReader();
-      const base64 = await new Promise(res => { reader.onload = e => res(e.target.result); reader.readAsDataURL(fileInput.files[0]); });
-      imageData = await compressImage(base64, 900);
+      const base64 = await new Promise(res => { reader.onload = e => res(e.target.result); reader.readAsDataURL(fi.files[0]); });
+      return await compressImage(base64, 900);
     }
+    const image1 = await readAndCompress(1);
+    const image2 = await readAndCompress(2);
 
     await addDoc(collection(db, COLL), {
       username: currentUsername,
       weaponType: wtype,
       weaponName: wname || (wtype === 'physical' ? '物理武器' : '魔法武器'),
       atk, matk, main, sub, pts, isS,
-      image: imageData,
+      image: image1,          // 截圖①（點完卷軸後）— 保留舊欄位名以相容 Discord bot
+      image2: image2,         // 截圖②（升級完畢後）
       submittedAt: Date.now(),
-      // Discord bot can also write here with same schema
     });
 
     showSubmitMsg('✅ 成功提交！', 'ok');
@@ -1789,8 +1862,12 @@ window.submitCheckin = async function() {
     document.getElementById('ci-matk').value  = 3;
     document.getElementById('ci-main').value  = 3;
     document.getElementById('ci-sub').value   = 0;
-    document.getElementById('preview-img').style.display = 'none';
-    fileInput.value = '';
+    [1, 2].forEach(s => {
+      document.getElementById('ci-img' + s).value = '';
+      const img = document.getElementById('preview-img' + s);
+      img.src = ''; img.style.display = 'none';
+      document.getElementById('upload-zone-' + s).classList.remove('has-img');
+    });
     ciCalc();
   } catch(e) { showSubmitMsg('❌ ' + e.message, 'err'); }
   finally { btn.disabled = false; btn.textContent = '🚀 提交成績'; }
@@ -1801,9 +1878,19 @@ function showSubmitMsg(txt, cls) {
   el.textContent = txt; el.className = 'submit-msg ' + (cls || '');
 }
 
-// ─── DELETE MY SUBMISSION ───
+// ─── DELETE MY SUBMISSION（僅限本人）───
 window.deleteSubmission = async function(docId) {
-  if (!confirm('確定要刪除這筆紀錄嗎？')) return;
+  if (!currentUsername) { alert('請先登入！'); return; }
+
+  // 前端驗證：確認這筆紀錄屬於目前登入者
+  const rec = allRecordsMap[docId];
+  if (!rec) { alert('找不到該筆紀錄'); return; }
+  if (rec.username !== currentUsername) {
+    alert('❌ 你只能刪除自己的紀錄');
+    return;
+  }
+
+  if (!confirm(`確定要刪除「${rec.weaponName}」這筆紀錄嗎？`)) return;
   try {
     await deleteDoc(doc(db, COLL, docId));
   } catch(e) { alert('刪除失敗：' + e.message); }
@@ -1831,7 +1918,8 @@ function renderMySubmissions() {
         </div>
         <div style="display:flex; align-items:center; gap:0.7rem;">
           <span class="my-sub-pts">${r.pts} pts</span>
-          ${r.image ? `<span class="proof-link" onclick="openLightbox('${r.id}')">截圖</span>` : ''}
+          ${r.image  ? `<span class="proof-link" onclick="openLightbox('${r.id}',1)">截圖①</span>` : ''}
+          ${r.image2 ? `<span class="proof-link" onclick="openLightbox('${r.id}',2)">截圖②</span>` : ''}
           <button class="my-sub-del" onclick="deleteSubmission('${r.id}')">刪除</button>
         </div>
       </div>
@@ -1880,8 +1968,9 @@ onSnapshot(lbQuery, snap => {
     const w1Name = r.w1 ? esc(r.w1.weaponName) : '—';
     const w2Name = r.w2 ? esc(r.w2.weaponName) : '—';
     const atkDisplay = r.w1 ? (r.w1.weaponType === 'magic' ? `魔${r.w1.matk}` : `攻${r.w1.atk}`) + (r.w2 ? (r.w2.weaponType === 'magic' ? `/魔${r.w2.matk}` : `/攻${r.w2.atk}`) : '') : '—';
-    const proofHtml = r.w1?.image || r.w2?.image
-      ? `<span class="proof-link" onclick="openLightboxById('${r.w1?.id}','${r.w2?.id}')">查看</span>`
+    const hasAnyImg = r.w1?.image || r.w1?.image2 || r.w2?.image || r.w2?.image2;
+    const proofHtml = hasAnyImg
+      ? `<span class="proof-link" onclick="openGallery('${esc(r.username)}')">查看</span>`
       : '<span style="color:var(--text-dim);font-size:0.72rem;">無</span>';
     return `
       <div class="lb-row">
@@ -1908,27 +1997,74 @@ function lbSort(a, b) {
 }
 
 // ─── LIGHTBOX ───
-// Store all records for lightbox lookup
+// Store all records for lightbox lookup (keep doc id)
 const allRecordsMap = {};
 const allRecQuery = query(collection(db, COLL));
-onSnapshot(allRecQuery, snap => { snap.forEach(d => { allRecordsMap[d.id] = d.data(); }); });
+onSnapshot(allRecQuery, snap => {
+  Object.keys(allRecordsMap).forEach(k => delete allRecordsMap[k]);
+  snap.forEach(d => { allRecordsMap[d.id] = { id: d.id, ...d.data() }; });
+});
 
-window.openLightbox = function(id) {
+// Gallery state
+let galleryImgs = [];
+let galleryIdx  = 0;
+
+function showGallery() {
+  if (!galleryImgs.length) return;
+  const g = galleryImgs[galleryIdx];
+  document.getElementById('lightbox-img').src = g.src;
+  document.getElementById('lightbox-caption').textContent =
+    `${g.label}  (${galleryIdx + 1} / ${galleryImgs.length})`;
+  document.getElementById('lightbox-nav').style.display = galleryImgs.length > 1 ? 'flex' : 'none';
+  document.getElementById('lightbox').classList.add('open');
+}
+
+// 單筆紀錄的某一張截圖
+window.openLightbox = function(id, slot) {
   const r = allRecordsMap[id];
-  if (r?.image) { document.getElementById('lightbox-img').src = r.image; document.getElementById('lightbox').classList.add('open'); }
-  else alert('此紀錄沒有附上截圖');
+  if (!r) { alert('找不到該筆紀錄'); return; }
+  galleryImgs = [];
+  if (r.image)  galleryImgs.push({ src: r.image,  label: `${r.weaponName} — 截圖①（點完卷軸後）` });
+  if (r.image2) galleryImgs.push({ src: r.image2, label: `${r.weaponName} — 截圖②（升級完畢後）` });
+  if (!galleryImgs.length) { alert('此紀錄沒有附上截圖'); return; }
+  galleryIdx = (slot === 2 && galleryImgs.length > 1) ? 1 : 0;
+  showGallery();
 };
-window.openLightboxById = function(id1, id2) {
-  const r1 = id1 && id1 !== 'null' ? allRecordsMap[id1] : null;
-  const r2 = id2 && id2 !== 'null' ? allRecordsMap[id2] : null;
-  const img = (r1?.image) || (r2?.image);
-  if (img) { document.getElementById('lightbox-img').src = img; document.getElementById('lightbox').classList.add('open'); }
-  else alert('此玩家尚未上傳截圖');
+
+// 某位玩家所有武器的所有截圖
+window.openGallery = function(username) {
+  galleryImgs = [];
+  Object.values(allRecordsMap)
+    .filter(r => r.username === username)
+    .sort((a, b) => b.pts - a.pts)
+    .forEach(r => {
+      if (r.image)  galleryImgs.push({ src: r.image,  label: `${r.weaponName} — 截圖①（點完卷軸後）` });
+      if (r.image2) galleryImgs.push({ src: r.image2, label: `${r.weaponName} — 截圖②（升級完畢後）` });
+    });
+  if (!galleryImgs.length) { alert('此玩家尚未上傳截圖'); return; }
+  galleryIdx = 0;
+  showGallery();
 };
+
+window.galleryNav = function(ev, dir) {
+  ev.stopPropagation();
+  galleryIdx = (galleryIdx + dir + galleryImgs.length) % galleryImgs.length;
+  showGallery();
+};
+
 window.closeLightbox = function() {
   document.getElementById('lightbox').classList.remove('open');
   document.getElementById('lightbox-img').src = '';
+  galleryImgs = []; galleryIdx = 0;
 };
+
+// 鍵盤導覽
+document.addEventListener('keydown', e => {
+  if (!document.getElementById('lightbox').classList.contains('open')) return;
+  if (e.key === 'Escape') closeLightbox();
+  if (e.key === 'ArrowLeft'  && galleryImgs.length > 1) { galleryIdx = (galleryIdx - 1 + galleryImgs.length) % galleryImgs.length; showGallery(); }
+  if (e.key === 'ArrowRight' && galleryImgs.length > 1) { galleryIdx = (galleryIdx + 1) % galleryImgs.length; showGallery(); }
+});
 
 function esc(str) {
   return (str||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
